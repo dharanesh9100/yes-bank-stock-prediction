@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Yes Bank Stock Closing Price Prediction — Interactive Dashboard</title>
+<style>
+  :root {
+    --navy: #0b1e3d;
+    --navy2: #132e59;
+    --cobalt: #1648a8;
+    --teal: #0d9488;
+    --amber: #d97706;
+    --crimson: #dc2626;
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 18px rgba(11, 30, 61, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0b1e3d 0%, #132e59 60%, #0d3b66 100%);
+    color: #fff;
+    padding: 34px 28px 28px;
+    border-bottom: 4px solid var(--teal);
+  }
+  .hero-inner { max-width: 1260px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
+  .badge {
+    display: inline-block; background: rgba(13,148,136,0.22); border: 1px solid rgba(94,234,212,0.45);
+    color: #99f6e4; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .hero h1 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .hero p { color: #cbd5e1; font-size: 14.5px; max-width: 680px; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; border: none; transition: 0.15s ease;
+  }
+  .btn-primary { background: var(--teal); color: #fff; }
+  .btn-primary:hover { background: #0f766e; }
+  .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+  nav.tabs {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .tabs-inner { max-width: 1260px; margin: 0 auto; display: flex; gap: 6px; padding: 10px 20px; overflow-x: auto; }
+  .tab {
+    background: transparent; border: 1px solid transparent; color: var(--muted); font-weight: 600; font-size: 13.5px;
+    padding: 8px 16px; border-radius: 8px; cursor: pointer; white-space: nowrap; transition: 0.15s;
+  }
+  .tab:hover { background: #f1f5f9; color: var(--navy); }
+  .tab.active { background: var(--navy); color: #fff; }
+
+  main { max-width: 1260px; margin: 0 auto; padding: 24px 20px 60px; }
+  .panel { display: none; animation: fade 0.22s ease; }
+  .panel.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    box-shadow: var(--shadow); border-left: 4px solid var(--cobalt);
+  }
+  .kpi.teal { border-left-color: var(--teal); }
+  .kpi.amber { border-left-color: var(--amber); }
+  .kpi.crimson { border-left-color: var(--crimson); }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--navy); margin: 4px 0 2px; }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 920px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    box-shadow: var(--shadow); margin-bottom: 18px;
+  }
+  .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .card-title { font-size: 16px; font-weight: 700; color: var(--navy); }
+  .card-sub { font-size: 12.5px; color: var(--muted); }
+
+  .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: #f8fafc;
+    color: var(--slate, #334155); font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  .pill:hover { border-color: var(--cobalt); }
+  .pill.active { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+  .pill.teal.active { background: var(--teal); border-color: var(--teal); }
+  .pill.crimson.active { background: var(--crimson); border-color: var(--crimson); }
+
+  .chart-wrap { position: relative; width: 100%; }
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 99;
+    background: rgba(11,30,61,0.96); color: #fff; font-size: 12px; padding: 10px 13px;
+    border-radius: 9px; box-shadow: 0 10px 26px rgba(0,0,0,0.28); display: none; min-width: 170px;
+  }
+  .tooltip strong { color: #99f6e4; display: block; margin-bottom: 3px; font-size: 13px; }
+
+  .callout {
+    border-radius: 11px; padding: 14px 18px; font-size: 13px; border: 1px solid; margin-top: 10px;
+  }
+  .callout-teal { background: #f0fdfa; border-color: #99f6e4; color: #115e59; }
+  .callout-amber { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+  .callout-red { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th {
+    background: var(--navy); color: #fff; padding: 9px 11px; text-align: left; font-weight: 600;
+    position: sticky; top: 0;
+  }
+  td { padding: 8px 11px; border-bottom: 1px solid #e2e8f0; }
+  tr:hover td { background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .tag-Growth { background: #ccfbf1; color: #0f766e; }
+  .tag-Rally { background: #dbeafe; color: #1d4ed8; }
+  .tag-Crisis { background: #fee2e2; color: #b91c1c; }
+
+  .hm-grid { display: grid; gap: 3px; margin-top: 8px; }
+  .hm-cell {
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;
+    padding: 8px 2px; border-radius: 4px; cursor: default; transition: transform 0.1s;
+  }
+  .hm-cell:hover { transform: scale(1.06); z-index: 2; }
+  .hm-head { font-size: 10.5px; font-weight: 700; color: var(--navy); display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px; }
+
+  .slider-row { margin-bottom: 14px; }
+  .slider-row label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--cobalt); }
+  .pred-box {
+    background: linear-gradient(135deg, #0b1e3d, #1648a8); color: #fff; border-radius: 12px;
+    padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px;
+  }
+  .pred-item span { font-size: 11px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+  .pred-item div { font-size: 26px; font-weight: 800; color: #99f6e4; }
+  .pred-item small { color: #e2e8f0; font-size: 11px; }
+
+  .search-bar {
+    padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; width: 240px;
+  }
+  .table-scroll { max-height: 430px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+  .deliv-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+  }
+  .deliv-card h3 { font-size: 15px; color: var(--navy); }
+  .deliv-card p { font-size: 12.8px; color: var(--muted); flex: 1; }
+  .deliv-card code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 11.5px; color: var(--cobalt); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 16px; border-top: 1px solid var(--border); background: #fff; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="badge">ML &amp; GENAI CAPSTONE &bull; JUL 2005 – NOV 2020</div>
+      <h1>Yes Bank Stock Closing Price Prediction</h1>
+      <p>Interactive time-series EDA, multicollinearity diagnostics, and leak-free regression dashboard powered by 185 verified monthly OHLC records.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="https://github.com/dharanesh9100/yes-bank-stock-prediction" target="_blank" rel="noopener">View on GitHub ↗</a>
+      <a class="btn btn-ghost" href="https://github.com/dharanesh9100/yes-bank-stock-prediction/blob/main/YesBank_Insights_Presentation.pptx" target="_blank" rel="noopener">Insights PPTX ↗</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab active" data-tab="overview">1. Overview &amp; Price Explorer</button>
+    <button class="tab" data-tab="risk">2. Distributions &amp; Risk</button>
+    <button class="tab" data-tab="corr">3. Correlations &amp; VIF</button>
+    <button class="tab" data-tab="models">4. ML Models &amp; Live Predictor</button>
+    <button class="tab" data-tab="data">5. Deliverables &amp; Dataset</button>
+  </div>
+</nav>
+
+<main>
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="panel active">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Observations</div><div class="kpi-val">185 mo</div><div class="kpi-sub">Jul-05 to Nov-20 • 0 nulls / 0 dups</div></div>
+      <div class="kpi teal"><div class="kpi-label">Hypothesis Check</div><div class="kpi-val">r = 0.99995</div><div class="kpi-sub">Corr(Close(n), Open(n+1)) confirmed</div></div>
+      <div class="kpi"><div class="kpi-label">Peak High / Close</div><div class="kpi-val">₹404 / ₹367.9</div><div class="kpi-sub">Aug-18 intraday • Jul-18 close</div></div>
+      <div class="kpi crimson"><div class="kpi-label">Peak-to-Nov 20 Drop</div><div class="kpi-val">−96.0%</div><div class="kpi-sub">₹367.90 → ₹14.67 (Low ₹5.55 Mar-20)</div></div>
+      <div class="kpi amber"><div class="kpi-label">Skewness Reduction</div><div class="kpi-val">1.265 → 0.002</div><div class="kpi-sub">Raw Close vs log1p(Close)</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Interactive Monthly Price Trajectory &amp; Candlestick Explorer</div>
+          <div class="card-sub">Hover any point/candle for exact OHLC, Range, Return %, Drawdown %, and Regime.</div>
+        </div>
+        <div class="controls">
+          <button class="pill active" data-mode="line">Line</button>
+          <button class="pill" data-mode="candle">Candlestick</button>
+          <span style="width:8px"></span>
+          <button class="pill active" data-regime="All">All (185)</button>
+          <button class="pill teal" data-regime="Growth">Growth (102)</button>
+          <button class="pill" data-regime="Rally">Rally (56)</button>
+          <button class="pill crimson" data-regime="Crisis">Crisis (27)</button>
+          <span style="width:8px"></span>
+          <button class="pill" id="toggle-ma3">MA-3 Lag</button>
+          <button class="pill" id="toggle-ma12">MA-12 Lag</button>
+        </div>
+      </div>
+      <div class="chart-wrap"><svg id="chart-main" class="chart" viewBox="0 0 1100 390"></svg></div>
+      <div class="callout callout-teal">
+        <strong>Key Regime Takeaway:</strong> Growth (2005–2013) averaged <strong>₹46.10</strong> with range ₹9.78; Rally (2014–2018) averaged <strong>₹219.49</strong> with range ₹31.61; Crisis (Sep 2018–Nov 2020) averaged <strong>₹91.45</strong> with range <strong>₹42.46</strong> — placing nearly the entire collapse inside the chronological 80/20 test window.
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title" style="margin-bottom:6px">Growth (2005–2013)</div>
+        <div class="card-sub"><strong>102 months</strong> • Mean Close <strong>₹46.10</strong><br>Avg Intra-Month Range <strong>₹9.78</strong><br>Steady expansion with 2008–09 global pullback (low close ₹9.98 in Mar-09).</div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title" style="margin-bottom:6px">Rally (2014–Aug 2018)</div>
+        <div class="card-sub"><strong>56 months</strong> • Mean Close <strong>₹219.49</strong><br>Avg Intra-Month Range <strong>₹31.61</strong><br>Sharp bull run peaking at ₹404.00 intraday (Aug-18) and ₹367.90 close (Jul-18).</div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title" style="margin-bottom:6px">Crisis (Sep 2018–Nov 2020)</div>
+        <div class="card-sub"><strong>27 months</strong> • Mean Close <strong>₹91.45</strong><br>Avg Intra-Month Range <strong>₹42.46</strong><br>Rana Kapoor governance shock (Sep-18: ₹183.85 spread) &amp; Mar-20 RBI moratorium (₹5.55–₹87.95).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DISTRIBUTIONS & RISK -->
+  <section id="tab-risk" class="panel">
+    <div class="grid-2">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><div><div class="card-title">Raw Close Distribution</div><div class="card-sub">Strongly right-skewed (Skew = 1.265)</div></div></div>
+        <svg id="chart-hist-raw" class="chart" viewBox="0 0 540 270"></svg>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><div><div class="card-title">log1p(Close) Distribution</div><div class="card-sub">Nearly symmetric after transform (Skew = 0.002)</div></div></div>
+        <svg id="chart-hist-log" class="chart" viewBox="0 0 540 270"></svg>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><div><div class="card-title">Yearly Average Close vs Peak High</div><div class="card-sub">Notice wide 2019–20 gap between highs &amp; averages</div></div></div>
+        <svg id="chart-yearly" class="chart" viewBox="0 0 560 280"></svg>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><div><div class="card-title">Calendar-Month Seasonality (Avg Return %)</div><div class="card-sub">No consistent monthly trading edge</div></div></div>
+        <svg id="chart-season" class="chart" viewBox="0 0 560 280"></svg>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="card-head"><div><div class="card-title">Tukey 1.5×IQR Outlier Audit</div><div class="card-sub">All flagged outliers are authentic rally/crisis market events — retained &amp; conditioned with log1p / regularization.</div></div></div>
+      <div style="overflow-x:auto"><table id="tbl-iqr"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CORRELATIONS & VIF -->
+  <section id="tab-corr" class="panel">
+    <div class="grid-2">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><div><div class="card-title">9×9 Pearson Correlation Matrix</div><div class="card-sub">Hover any cell to inspect exact correlation coefficient</div></div></div>
+        <div id="heatmap-wrap"></div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><div><div class="card-title">OHLC Multicollinearity: Centered vs Uncentered VIF</div><div class="card-sub">Severe threshold: VIF = 10 (omitting intercept inflated VIFs &gt;2×!)</div></div></div>
+        <svg id="chart-vif" class="chart" viewBox="0 0 540 290"></svg>
+        <div class="callout callout-amber">
+          <strong>Why We Fixed VIF:</strong> The original script omitted <code>sm.add_constant()</code>, inflating VIF to Open <strong>175.19</strong>, High <strong>167.06</strong>, Low <strong>71.57</strong>. Even properly centered (with intercept), OHLC VIFs stay severely high (<strong>81.93</strong>, <strong>79.20</strong>, <strong>34.56</strong>), proving why regularization (Ridge / Lasso / ElasticNet) is mandatory.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: MODELS & LIVE PREDICTOR -->
+  <section id="tab-models" class="panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Verified Model Benchmarks (Chronological Test Set: Nov 2017 – Nov 2020)</div>
+          <div class="card-sub">Exact linear/Ridge metrics computed directly on the 185-row CSV. Full 6-model GridSearchCV (incl. Lasso, ElasticNet, DT, RF) is in the Colab notebook.</div>
+        </div>
+      </div>
+      <div style="overflow-x:auto"><table id="tbl-models"></table></div>
+      <div class="callout callout-red">
+        <strong>Crucial Diagnostic Lesson:</strong> Raw linear inputs (<code>Open</code>, <code>Prev_Close</code>, <code>MA_3_Lag</code>) trained against <code>log1p(Close)</code> overshoot exponentially when inverted via <code>expm1()</code> during high-price crisis months (<strong>R² &lt; 0</strong>). Pair log targets with log-scaled features or tree-based models for causal forecasting!
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <div><div class="card-title">Actual vs Predicted (37 Test Months)</div><div class="card-sub">Switch model to compare real out-of-sample trajectories</div></div>
+          <div class="controls">
+            <select id="model-select" class="pill" style="padding:6px 10px;">
+              <option value="expA_ols">Exp A: OLS (OHLC → Close)</option>
+              <option value="expA_ridge1">Exp A: Ridge α=1.0 (OHLC)</option>
+              <option value="naive">Naive Persistence (Prev_Close)</option>
+              <option value="expC_ridge5">Exp C: Ridge α=5.0 (Causal log1p)</option>
+              <option value="expB_ols">Exp B: OLS (Causal log1p)</option>
+            </select>
+          </div>
+        </div>
+        <svg id="chart-pred" class="chart" viewBox="0 0 560 285"></svg>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <div><div class="card-title">Interactive What-If Closing Price Estimator</div><div class="card-sub">Powered by exact fitted Exp A OHLC OLS &amp; Ridge (α=1) equations</div></div>
+          <div class="controls">
+            <button class="pill" data-preset="340,393.35,332.45">Jul-18 Peak</button>
+            <button class="pill" data-preset="347.2,350,166.15">Sep-18 Shock</button>
+            <button class="pill" data-preset="35.2,87.95,5.55">Mar-20</button>
+            <button class="pill" data-preset="12.41,14.9,12.21">Nov-20</button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <label>Open Price (INR) <span id="lbl-open">₹180.00</span></label>
+          <input id="inp-open" type="range" min="5" max="410" step="0.01" value="180" />
+        </div>
+        <div class="slider-row">
+          <label>High Price (INR) <span id="lbl-high">₹210.00</span></label>
+          <input id="inp-high" type="range" min="5" max="420" step="0.01" value="210" />
+        </div>
+        <div class="slider-row">
+          <label>Low Price (INR) <span id="lbl-low">₹160.00</span></label>
+          <input id="inp-low" type="range" min="5" max="400" step="0.01" value="160" />
+        </div>
+        <div class="pred-box">
+          <div class="pred-item"><span>OLS Prediction</span><div id="out-ols">—</div><small>Coefs: −52.97 Open, +73.70 High, +63.39 Low</small></div>
+          <div class="pred-item"><span>Ridge (<em style="text-transform:none;font-style:normal">α</em>=1) Prediction</span><div id="out-ridge">—</div><small>Coefs: −5.71 Open, +45.65 High, +44.00 Low</small></div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;">*Baseline demonstration only: same-month High and Low are unknown prior to month close.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: DELIVERABLES & DATA -->
+  <section id="tab-data" class="panel">
+    <div class="grid-3">
+      <div class="deliv-card">
+        <h3>Colab-Ready ML Notebook</h3>
+        <p>99 cells, embedded 185-row CSV fallback, all 20 UBM charts with Q&amp;A, 6 tuned models across 3 experiments, and dual explainability plots.</p>
+        <code>YesBank_ML_Regression_Capstone.ipynb</code>
+      </div>
+      <div class="deliv-card">
+        <h3>Insights PPT Deck</h3>
+        <p>12-slide widescreen PowerPoint with 12 native editable charts, KPI cards, verified benchmark tables, and speaker notes on every slide.</p>
+        <a href="https://github.com/dharanesh9100/yes-bank-stock-prediction/blob/main/YesBank_Insights_Presentation.pptx" target="_blank" rel="noopener" style="color:var(--cobalt);font-size:12.5px;font-weight:700;">Open on GitHub ↗</a>
+      </div>
+      <div class="deliv-card">
+        <h3>Modular Python Pipeline</h3>
+        <p>Production-structured CLI saving 20 charts (19 PNG + Plotly HTML) and metric CSV reports without blocking popups.</p>
+        <code>main.py + src/</code>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">185-Row Monthly OHLC Dataset Explorer</div><div class="card-sub">Search by month/year (e.g. "2018", "Mar-20") or filter by regime</div></div>
+        <div class="controls">
+          <input id="data-search" class="search-bar" placeholder="Search date or regime..." />
+        </div>
+      </div>
+      <div class="table-scroll"><table id="tbl-raw"></table></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Yes Bank Stock Closing Price Prediction Capstone &bull; 185 Verified Monthly OHLC Records (Jul-2005 to Nov-2020) &bull;
+  <a href="https://github.com/dharanesh9100/yes-bank-stock-prediction" target="_blank" rel="noopener" style="color:var(--cobalt);font-weight:600;text-decoration:none;">GitHub Repository</a>
+</footer>
+
+<div id="tooltip" class="tooltip"></div>
+
+<script>
+const D = {"rows":[{"d":"Jul-05","o":13,"h":14,"l":11.25,"c":12.46,"rng":2.75,"ret":null,"ma3":null,"ma12":null,"dd":0,"reg":"Growth"},{"d":"Aug-05","o":12.58,"h":14.88,"l":12.55,"c":13.42,"rng":2.33,"ret":7.7,"ma3":null,"ma12":null,"dd":0,"reg":"Growth"},{"d":"Sep-05","o":13.48,"h":14.87,"l":12.27,"c":13.3,"rng":2.6,"ret":-0.89,"ma3":null,"ma12":null,"dd":-0.89,"reg":"Growth"},{"d":"Oct-05","o":13.2,"h":14.47,"l":12.4,"c":12.99,"rng":2.07,"ret":-2.33,"ma3":13.06,"ma12":null,"dd":-3.2,"reg":"Growth"},{"d":"Nov-05","o":13.35,"h":13.88,"l":12.88,"c":13.41,"rng":1,"ret":3.23,"ma3":13.24,"ma12":null,"dd":-0.07,"reg":"Growth"},{"d":"Dec-05","o":13.49,"h":14.44,"l":13,"c":13.71,"rng":1.44,"ret":2.24,"ma3":13.23,"ma12":null,"dd":0,"reg":"Growth"},{"d":"Jan-06","o":13.68,"h":17.16,"l":13.58,"c":15.33,"rng":3.58,"ret":11.82,"ma3":13.37,"ma12":null,"dd":0,"reg":"Growth"},{"d":"Feb-06","o":15.5,"h":16.97,"l":15.4,"c":16.12,"rng":1.57,"ret":5.15,"ma3":14.15,"ma12":null,"dd":0,"reg":"Growth"},{"d":"Mar-06","o":16.2,"h":20.95,"l":16.02,"c":20.08,"rng":4.93,"ret":24.57,"ma3":15.05,"ma12":null,"dd":0,"reg":"Growth"},{"d":"Apr-06","o":20.56,"h":20.8,"l":18.02,"c":19.49,"rng":2.78,"ret":-2.94,"ma3":17.18,"ma12":null,"dd":-2.94,"reg":"Growth"},{"d":"May-06","o":19.8,"h":21.8,"l":15.8,"c":18.03,"rng":6,"ret":-7.49,"ma3":18.56,"ma12":null,"dd":-10.21,"reg":"Growth"},{"d":"Jun-06","o":18.2,"h":18.4,"l":13.4,"c":15.62,"rng":5,"ret":-13.37,"ma3":19.2,"ma12":null,"dd":-22.21,"reg":"Growth"},{"d":"Jul-06","o":16,"h":17.2,"l":13.82,"c":16.16,"rng":3.38,"ret":3.46,"ma3":17.71,"ma12":15.33,"dd":-19.52,"reg":"Growth"},{"d":"Aug-06","o":15.9,"h":18.6,"l":15.7,"c":17.84,"rng":2.9,"ret":10.4,"ma3":16.6,"ma12":15.64,"dd":-11.16,"reg":"Growth"},{"d":"Sep-06","o":18,"h":18.88,"l":16.8,"c":18.46,"rng":2.08,"ret":3.48,"ma3":16.54,"ma12":16.01,"dd":-8.07,"reg":"Growth"},{"d":"Oct-06","o":18.78,"h":24.2,"l":18.5,"c":22.78,"rng":5.7,"ret":23.4,"ma3":17.49,"ma12":16.44,"dd":0,"reg":"Growth"},{"d":"Nov-06","o":22.8,"h":28.47,"l":21.4,"c":25.32,"rng":7.07,"ret":11.15,"ma3":19.69,"ma12":17.25,"dd":0,"reg":"Growth"},{"d":"Dec-06","o":25.4,"h":29.66,"l":24.4,"c":26.97,"rng":5.26,"ret":6.52,"ma3":22.19,"ma12":18.25,"dd":0,"reg":"Growth"},{"d":"Jan-07","o":27.4,"h":34.16,"l":27,"c":30.16,"rng":7.16,"ret":11.83,"ma3":25.02,"ma12":19.35,"dd":0,"reg":"Growth"},{"d":"Feb-07","o":30.2,"h":32.6,"l":26.8,"c":28.63,"rng":5.8,"ret":-5.07,"ma3":27.48,"ma12":20.59,"dd":-5.07,"reg":"Growth"},{"d":"Mar-07","o":29.3,"h":31.58,"l":23.31,"c":28.14,"rng":8.27,"ret":-1.71,"ma3":28.59,"ma12":21.63,"dd":-6.7,"reg":"Growth"},{"d":"Apr-07","o":27,"h":31.99,"l":26.2,"c":30.31,"rng":5.79,"ret":7.71,"ma3":28.98,"ma12":22.3,"dd":0,"reg":"Growth"},{"d":"May-07","o":30.66,"h":36.14,"l":29.11,"c":33.51,"rng":7.03,"ret":10.56,"ma3":29.03,"ma12":23.2,"dd":0,"reg":"Growth"},{"d":"Jun-07","o":33.89,"h":36.38,"l":30.4,"c":35.98,"rng":5.98,"ret":7.37,"ma3":30.65,"ma12":24.49,"dd":0,"reg":"Growth"},{"d":"Jul-07","o":35.98,"h":41.04,"l":35.02,"c":37.93,"rng":6.02,"ret":5.42,"ma3":33.27,"ma12":26.19,"dd":0,"reg":"Growth"},{"d":"Aug-07","o":37.5,"h":39,"l":30.2,"c":36.99,"rng":8.8,"ret":-2.48,"ma3":35.81,"ma12":28,"dd":-2.48,"reg":"Growth"},{"d":"Sep-07","o":37.4,"h":41.75,"l":35.3,"c":41.36,"rng":6.45,"ret":11.81,"ma3":36.97,"ma12":29.6,"dd":0,"reg":"Growth"},{"d":"Oct-07","o":41.8,"h":47.3,"l":33.6,"c":43.48,"rng":13.7,"ret":5.13,"ma3":38.76,"ma12":31.51,"dd":0,"reg":"Growth"},{"d":"Nov-07","o":44.4,"h":50.98,"l":40.02,"c":46.18,"rng":10.96,"ret":6.21,"ma3":40.61,"ma12":33.23,"dd":0,"reg":"Growth"},{"d":"Dec-07","o":46.4,"h":54,"l":45,"c":49.81,"rng":9,"ret":7.86,"ma3":43.67,"ma12":34.97,"dd":0,"reg":"Growth"},{"d":"Jan-08","o":49.99,"h":55.56,"l":30.24,"c":50.54,"rng":25.32,"ret":1.47,"ma3":46.49,"ma12":36.87,"dd":0,"reg":"Growth"},{"d":"Feb-08","o":50.88,"h":53.97,"l":44.4,"c":49.42,"rng":9.57,"ret":-2.22,"ma3":48.84,"ma12":38.57,"dd":-2.22,"reg":"Growth"},{"d":"Mar-08","o":48.9,"h":48.9,"l":24.11,"c":33.75,"rng":24.79,"ret":-31.71,"ma3":49.92,"ma12":40.3,"dd":-33.22,"reg":"Growth"},{"d":"Apr-08","o":33.9,"h":35.8,"l":28.51,"c":34.06,"rng":7.29,"ret":0.92,"ma3":44.57,"ma12":40.77,"dd":-32.61,"reg":"Growth"},{"d":"May-08","o":34.3,"h":36.88,"l":30.03,"c":31.13,"rng":6.85,"ret":-8.6,"ma3":39.08,"ma12":41.08,"dd":-38.41,"reg":"Growth"},{"d":"Jun-08","o":31.22,"h":32.22,"l":22.62,"c":22.85,"rng":9.6,"ret":-26.6,"ma3":32.98,"ma12":40.89,"dd":-54.79,"reg":"Growth"},{"d":"Jul-08","o":22.85,"h":30.5,"l":20.4,"c":25.45,"rng":10.1,"ret":11.38,"ma3":29.35,"ma12":39.79,"dd":-49.64,"reg":"Growth"},{"d":"Aug-08","o":25,"h":28.98,"l":24.62,"c":26.83,"rng":4.36,"ret":5.42,"ma3":26.48,"ma12":38.75,"dd":-46.91,"reg":"Growth"},{"d":"Sep-08","o":26.68,"h":29.8,"l":21.7,"c":24.13,"rng":8.1,"ret":-10.06,"ma3":25.04,"ma12":37.91,"dd":-52.26,"reg":"Growth"},{"d":"Oct-08","o":24.6,"h":25,"l":11.01,"c":13.58,"rng":13.99,"ret":-43.72,"ma3":25.47,"ma12":36.47,"dd":-73.13,"reg":"Growth"},{"d":"Nov-08","o":14.79,"h":17.8,"l":11.25,"c":12.26,"rng":6.55,"ret":-9.72,"ma3":21.51,"ma12":33.98,"dd":-75.74,"reg":"Growth"},{"d":"Dec-08","o":12.4,"h":16.56,"l":11.13,"c":15.03,"rng":5.43,"ret":22.59,"ma3":16.66,"ma12":31.15,"dd":-70.26,"reg":"Growth"},{"d":"Jan-09","o":15.28,"h":18.34,"l":11.48,"c":12.24,"rng":6.86,"ret":-18.56,"ma3":13.62,"ma12":28.25,"dd":-75.78,"reg":"Growth"},{"d":"Feb-09","o":12.19,"h":12.5,"l":9.9,"c":10.26,"rng":2.6,"ret":-16.18,"ma3":13.18,"ma12":25.06,"dd":-79.7,"reg":"Growth"},{"d":"Mar-09","o":10,"h":11.24,"l":8.16,"c":9.98,"rng":3.08,"ret":-2.73,"ma3":12.51,"ma12":21.8,"dd":-80.25,"reg":"Growth"},{"d":"Apr-09","o":10.04,"h":17.51,"l":9.94,"c":15.45,"rng":7.57,"ret":54.81,"ma3":10.83,"ma12":19.82,"dd":-69.43,"reg":"Growth"},{"d":"May-09","o":15.94,"h":28.84,"l":14.76,"c":25.12,"rng":14.08,"ret":62.59,"ma3":11.9,"ma12":18.27,"dd":-50.3,"reg":"Growth"},{"d":"Jun-09","o":25.6,"h":31.08,"l":23,"c":29.68,"rng":8.08,"ret":18.15,"ma3":16.85,"ma12":17.76,"dd":-41.27,"reg":"Growth"},{"d":"Jul-09","o":29.7,"h":33.16,"l":24.83,"c":31.93,"rng":8.33,"ret":7.58,"ma3":23.42,"ma12":18.33,"dd":-36.82,"reg":"Growth"},{"d":"Aug-09","o":31.98,"h":35.18,"l":29,"c":33.45,"rng":6.18,"ret":4.76,"ma3":28.91,"ma12":18.87,"dd":-33.81,"reg":"Growth"},{"d":"Sep-09","o":33.8,"h":41.3,"l":32,"c":40.99,"rng":9.3,"ret":22.54,"ma3":31.69,"ma12":19.43,"dd":-18.9,"reg":"Growth"},{"d":"Oct-09","o":41.2,"h":52.34,"l":36.8,"c":47.31,"rng":15.54,"ret":15.42,"ma3":35.46,"ma12":20.83,"dd":-6.39,"reg":"Growth"},{"d":"Nov-09","o":46.58,"h":54.98,"l":42.84,"c":50.57,"rng":12.14,"ret":6.89,"ma3":40.58,"ma12":23.64,"dd":0,"reg":"Growth"},{"d":"Dec-09","o":50.98,"h":55.67,"l":48.6,"c":53.41,"rng":7.07,"ret":5.62,"ma3":46.29,"ma12":26.83,"dd":0,"reg":"Growth"},{"d":"Jan-10","o":53.6,"h":57.58,"l":46.42,"c":49.84,"rng":11.16,"ret":-6.68,"ma3":50.43,"ma12":30.03,"dd":-6.68,"reg":"Growth"},{"d":"Feb-10","o":49,"h":51.48,"l":44.6,"c":47.32,"rng":6.88,"ret":-5.06,"ma3":51.27,"ma12":33.17,"dd":-11.4,"reg":"Growth"},{"d":"Mar-10","o":47.8,"h":52.06,"l":47.3,"c":50.97,"rng":4.76,"ret":7.71,"ma3":50.19,"ma12":36.25,"dd":-4.57,"reg":"Growth"},{"d":"Apr-10","o":50.67,"h":59.48,"l":48.8,"c":57.1,"rng":10.68,"ret":12.03,"ma3":49.38,"ma12":39.67,"dd":0,"reg":"Growth"},{"d":"May-10","o":56.94,"h":58.08,"l":50.66,"c":57.57,"rng":7.42,"ret":0.82,"ma3":51.8,"ma12":43.14,"dd":0,"reg":"Growth"},{"d":"Jun-10","o":56.7,"h":59.9,"l":52.6,"c":53.83,"rng":7.3,"ret":-6.5,"ma3":55.21,"ma12":45.85,"dd":-6.5,"reg":"Growth"},{"d":"Jul-10","o":53.55,"h":60.94,"l":53.02,"c":58.99,"rng":7.92,"ret":9.59,"ma3":56.17,"ma12":47.86,"dd":0,"reg":"Growth"},{"d":"Aug-10","o":59.4,"h":68.88,"l":59.01,"c":62.22,"rng":9.87,"ret":5.48,"ma3":56.8,"ma12":50.11,"dd":0,"reg":"Growth"},{"d":"Sep-10","o":62.8,"h":71.74,"l":62.51,"c":70.3,"rng":9.23,"ret":12.99,"ma3":58.35,"ma12":52.51,"dd":0,"reg":"Growth"},{"d":"Oct-10","o":70.9,"h":76,"l":68.21,"c":71.86,"rng":7.79,"ret":2.22,"ma3":63.84,"ma12":54.95,"dd":0,"reg":"Growth"},{"d":"Nov-10","o":72.2,"h":77.6,"l":58,"c":61.21,"rng":19.6,"ret":-14.82,"ma3":68.13,"ma12":57,"dd":-14.82,"reg":"Growth"},{"d":"Dec-10","o":61.8,"h":68.36,"l":55.44,"c":62.54,"rng":12.92,"ret":2.17,"ma3":67.79,"ma12":57.88,"dd":-12.97,"reg":"Growth"},{"d":"Jan-11","o":62.98,"h":63.54,"l":49.39,"c":52.59,"rng":14.15,"ret":-15.91,"ma3":65.2,"ma12":58.65,"dd":-26.82,"reg":"Growth"},{"d":"Feb-11","o":53,"h":57.69,"l":46.71,"c":51.29,"rng":10.98,"ret":-2.47,"ma3":58.78,"ma12":58.88,"dd":-28.63,"reg":"Growth"},{"d":"Mar-11","o":51.84,"h":65.2,"l":50.8,"c":61.98,"rng":14.4,"ret":20.84,"ma3":55.47,"ma12":59.21,"dd":-13.75,"reg":"Growth"},{"d":"Apr-11","o":62,"h":68.26,"l":60.5,"c":61.02,"rng":7.76,"ret":-1.55,"ma3":55.29,"ma12":60.12,"dd":-15.08,"reg":"Growth"},{"d":"May-11","o":61.26,"h":61.68,"l":54.5,"c":60.07,"rng":7.18,"ret":-1.56,"ma3":58.1,"ma12":60.45,"dd":-16.41,"reg":"Growth"},{"d":"Jun-11","o":60.4,"h":63.39,"l":54.8,"c":62.38,"rng":8.59,"ret":3.85,"ma3":61.02,"ma12":60.66,"dd":-13.19,"reg":"Growth"},{"d":"Jul-11","o":63,"h":68,"l":61.36,"c":62.13,"rng":6.64,"ret":-0.4,"ma3":61.16,"ma12":61.37,"dd":-13.54,"reg":"Growth"},{"d":"Aug-11","o":62.9,"h":63.96,"l":50.51,"c":55.61,"rng":13.45,"ret":-10.49,"ma3":61.53,"ma12":61.63,"dd":-22.61,"reg":"Growth"},{"d":"Sep-11","o":56,"h":60.08,"l":51.2,"c":54.5,"rng":8.88,"ret":-2,"ma3":60.04,"ma12":61.08,"dd":-24.16,"reg":"Growth"},{"d":"Oct-11","o":53.8,"h":64.8,"l":48.1,"c":62.9,"rng":16.7,"ret":15.41,"ma3":57.41,"ma12":59.77,"dd":-12.47,"reg":"Growth"},{"d":"Nov-11","o":62.2,"h":63.7,"l":52.04,"c":54.49,"rng":11.66,"ret":-13.37,"ma3":57.67,"ma12":59.02,"dd":-24.17,"reg":"Growth"},{"d":"Dec-11","o":57,"h":59.8,"l":47.4,"c":47.72,"rng":12.4,"ret":-12.42,"ma3":57.3,"ma12":58.46,"dd":-33.59,"reg":"Growth"},{"d":"Jan-12","o":47.92,"h":66.5,"l":46.11,"c":65.99,"rng":20.39,"ret":38.29,"ma3":55.04,"ma12":57.22,"dd":-8.17,"reg":"Growth"},{"d":"Feb-12","o":65.9,"h":74.8,"l":63.6,"c":69.14,"rng":11.2,"ret":4.77,"ma3":56.07,"ma12":58.34,"dd":-3.79,"reg":"Growth"},{"d":"Mar-12","o":69,"h":77.88,"l":66.2,"c":73.46,"rng":11.68,"ret":6.25,"ma3":60.95,"ma12":59.83,"dd":0,"reg":"Growth"},{"d":"Apr-12","o":73.62,"h":76.1,"l":69.11,"c":70.07,"rng":6.99,"ret":-4.61,"ma3":69.53,"ma12":60.78,"dd":-4.61,"reg":"Growth"},{"d":"May-12","o":70.4,"h":70.59,"l":58.85,"c":66.02,"rng":11.74,"ret":-5.78,"ma3":70.89,"ma12":61.54,"dd":-10.13,"reg":"Growth"},{"d":"Jun-12","o":65.45,"h":70.6,"l":62.14,"c":67.83,"rng":8.46,"ret":2.74,"ma3":69.85,"ma12":62.03,"dd":-7.66,"reg":"Growth"},{"d":"Jul-12","o":68.15,"h":73.19,"l":67.57,"c":72.85,"rng":5.62,"ret":7.4,"ma3":67.97,"ma12":62.49,"dd":-0.83,"reg":"Growth"},{"d":"Aug-12","o":73,"h":74.78,"l":65.27,"c":65.97,"rng":9.51,"ret":-9.44,"ma3":68.9,"ma12":63.38,"dd":-10.2,"reg":"Growth"},{"d":"Sep-12","o":66.2,"h":77.69,"l":64.46,"c":76.44,"rng":13.23,"ret":15.87,"ma3":68.88,"ma12":64.25,"dd":0,"reg":"Growth"},{"d":"Oct-12","o":76.4,"h":84.2,"l":75.6,"c":82.29,"rng":8.6,"ret":7.65,"ma3":71.75,"ma12":66.07,"dd":0,"reg":"Growth"},{"d":"Nov-12","o":82.54,"h":89.6,"l":82.22,"c":88.48,"rng":7.38,"ret":7.52,"ma3":74.9,"ma12":67.69,"dd":0,"reg":"Growth"},{"d":"Dec-12","o":89.2,"h":95,"l":88.01,"c":92.84,"rng":6.99,"ret":4.93,"ma3":82.4,"ma12":70.52,"dd":0,"reg":"Growth"},{"d":"Jan-13","o":93.2,"h":107,"l":93.2,"c":104.41,"rng":13.8,"ret":12.46,"ma3":87.87,"ma12":74.28,"dd":0,"reg":"Growth"},{"d":"Feb-13","o":104.41,"h":107.8,"l":93.4,"c":94.5,"rng":14.4,"ret":-9.49,"ma3":95.24,"ma12":77.48,"dd":-9.49,"reg":"Growth"},{"d":"Mar-13","o":94,"h":100.15,"l":83.42,"c":85.71,"rng":16.73,"ret":-9.3,"ma3":97.25,"ma12":79.6,"dd":-17.91,"reg":"Growth"},{"d":"Apr-13","o":85.7,"h":101.8,"l":83.43,"c":100.28,"rng":18.37,"ret":17,"ma3":94.87,"ma12":80.62,"dd":-3.96,"reg":"Growth"},{"d":"May-13","o":100.99,"h":109.43,"l":97.2,"c":97.49,"rng":12.23,"ret":-2.78,"ma3":93.5,"ma12":83.14,"dd":-6.63,"reg":"Growth"},{"d":"Jun-13","o":99,"h":102.94,"l":87.15,"c":92.2,"rng":15.79,"ret":-5.43,"ma3":94.49,"ma12":85.76,"dd":-11.69,"reg":"Growth"},{"d":"Jul-13","o":92.4,"h":100.4,"l":57.71,"c":64.76,"rng":42.69,"ret":-29.76,"ma3":96.66,"ma12":87.79,"dd":-37.98,"reg":"Growth"},{"d":"Aug-13","o":66,"h":67.81,"l":43.22,"c":48.65,"rng":24.59,"ret":-24.88,"ma3":84.82,"ma12":87.11,"dd":-53.4,"reg":"Growth"},{"d":"Sep-13","o":49.2,"h":78.94,"l":44.8,"c":57.5,"rng":34.14,"ret":18.19,"ma3":68.54,"ma12":85.67,"dd":-44.93,"reg":"Growth"},{"d":"Oct-13","o":58,"h":76.44,"l":56.08,"c":73.76,"rng":20.36,"ret":28.28,"ma3":56.97,"ma12":84.09,"dd":-29.36,"reg":"Growth"},{"d":"Nov-13","o":74,"h":77.27,"l":64.65,"c":73.74,"rng":12.62,"ret":-0.03,"ma3":59.97,"ma12":83.38,"dd":-29.37,"reg":"Growth"},{"d":"Dec-13","o":74.4,"h":83,"l":71.63,"c":74.02,"rng":11.37,"ret":0.38,"ma3":68.33,"ma12":82.15,"dd":-29.11,"reg":"Growth"},{"d":"Jan-14","o":74.74,"h":76.35,"l":60.8,"c":61.59,"rng":15.55,"ret":-16.79,"ma3":73.84,"ma12":80.58,"dd":-41.01,"reg":"Rally"},{"d":"Feb-14","o":61.54,"h":62.7,"l":58.42,"c":60.95,"rng":4.28,"ret":-1.04,"ma3":69.78,"ma12":77.02,"dd":-41.62,"reg":"Rally"},{"d":"Mar-14","o":60.52,"h":83.36,"l":60.34,"c":82.7,"rng":23.02,"ret":35.68,"ma3":65.52,"ma12":74.22,"dd":-20.79,"reg":"Rally"},{"d":"Apr-14","o":83.45,"h":94.98,"l":80.8,"c":88.14,"rng":14.18,"ret":6.58,"ma3":68.41,"ma12":73.97,"dd":-15.58,"reg":"Rally"},{"d":"May-14","o":88.8,"h":117.6,"l":86.98,"c":113.89,"rng":30.62,"ret":29.21,"ma3":77.26,"ma12":72.96,"dd":0,"reg":"Rally"},{"d":"Jun-14","o":114.8,"h":117.57,"l":101.62,"c":108.38,"rng":15.95,"ret":-4.84,"ma3":94.91,"ma12":74.33,"dd":-4.84,"reg":"Rally"},{"d":"Jul-14","o":108.43,"h":114.46,"l":100.44,"c":108.21,"rng":14.02,"ret":-0.16,"ma3":103.47,"ma12":75.67,"dd":-4.99,"reg":"Rally"},{"d":"Aug-14","o":107.4,"h":118.69,"l":103.31,"c":114.33,"rng":15.38,"ret":5.66,"ma3":110.16,"ma12":79.29,"dd":0,"reg":"Rally"},{"d":"Sep-14","o":114.6,"h":126.85,"l":107.18,"c":111.7,"rng":19.67,"ret":-2.3,"ma3":110.31,"ma12":84.77,"dd":-2.3,"reg":"Rally"},{"d":"Oct-14","o":112.1,"h":137.8,"l":109.2,"c":136.83,"rng":28.6,"ret":22.5,"ma3":111.41,"ma12":89.28,"dd":0,"reg":"Rally"},{"d":"Nov-14","o":137.1,"h":143.91,"l":132.44,"c":142.08,"rng":11.47,"ret":3.84,"ma3":120.95,"ma12":94.54,"dd":0,"reg":"Rally"},{"d":"Dec-14","o":142.08,"h":155,"l":134,"c":154.57,"rng":21,"ret":8.79,"ma3":130.2,"ma12":100.23,"dd":0,"reg":"Rally"},{"d":"Jan-15","o":154.4,"h":179,"l":150.47,"c":172.5,"rng":28.53,"ret":11.6,"ma3":144.49,"ma12":106.95,"dd":0,"reg":"Rally"},{"d":"Feb-15","o":172.5,"h":173.88,"l":156.1,"c":172.55,"rng":17.78,"ret":0.03,"ma3":156.38,"ma12":116.19,"dd":0,"reg":"Rally"},{"d":"Mar-15","o":174.8,"h":182,"l":156.8,"c":163.31,"rng":25.2,"ret":-5.35,"ma3":166.54,"ma12":125.49,"dd":-5.35,"reg":"Rally"},{"d":"Apr-15","o":162.8,"h":172.8,"l":154.53,"c":167.96,"rng":18.27,"ret":2.85,"ma3":169.45,"ma12":132.21,"dd":-2.66,"reg":"Rally"},{"d":"May-15","o":170,"h":176.96,"l":157.8,"c":176.52,"rng":19.16,"ret":5.1,"ma3":167.94,"ma12":138.86,"dd":0,"reg":"Rally"},{"d":"Jun-15","o":177,"h":179.4,"l":158.9,"c":168.6,"rng":20.5,"ret":-4.49,"ma3":169.26,"ma12":144.08,"dd":-4.49,"reg":"Rally"},{"d":"Jul-15","o":169,"h":175.58,"l":156.45,"c":165.74,"rng":19.13,"ret":-1.7,"ma3":171.03,"ma12":149.1,"dd":-6.11,"reg":"Rally"},{"d":"Aug-15","o":165.9,"h":169.19,"l":118,"c":137.9,"rng":51.19,"ret":-16.8,"ma3":170.29,"ma12":153.89,"dd":-21.88,"reg":"Rally"},{"d":"Sep-15","o":135.61,"h":155.5,"l":127,"c":145.92,"rng":28.5,"ret":5.82,"ma3":157.41,"ma12":155.85,"dd":-17.34,"reg":"Rally"},{"d":"Oct-15","o":146.96,"h":155.94,"l":141.73,"c":151.82,"rng":14.21,"ret":4.04,"ma3":149.85,"ma12":158.71,"dd":-13.99,"reg":"Rally"},{"d":"Nov-15","o":151.73,"h":157.96,"l":144.03,"c":153.3,"rng":13.93,"ret":0.97,"ma3":145.21,"ma12":159.96,"dd":-13.15,"reg":"Rally"},{"d":"Dec-15","o":153,"h":154.52,"l":133.71,"c":145.23,"rng":20.81,"ret":-5.26,"ma3":150.35,"ma12":160.89,"dd":-17.73,"reg":"Rally"},{"d":"Jan-16","o":145,"h":149.9,"l":126.45,"c":149.38,"rng":23.45,"ret":2.86,"ma3":150.12,"ma12":160.11,"dd":-15.38,"reg":"Rally"},{"d":"Feb-16","o":150.4,"h":157.85,"l":132.74,"c":137.67,"rng":25.11,"ret":-7.84,"ma3":149.3,"ma12":158.19,"dd":-22.01,"reg":"Rally"},{"d":"Mar-16","o":138.8,"h":175.12,"l":138.35,"c":172.91,"rng":36.77,"ret":25.6,"ma3":144.09,"ma12":155.28,"dd":-2.05,"reg":"Rally"},{"d":"Apr-16","o":172.02,"h":190.44,"l":165.33,"c":188.73,"rng":25.11,"ret":9.15,"ma3":153.32,"ma12":156.08,"dd":0,"reg":"Rally"},{"d":"May-16","o":189.8,"h":209,"l":181.28,"c":206.39,"rng":27.72,"ret":9.36,"ma3":166.44,"ma12":157.81,"dd":0,"reg":"Rally"},{"d":"Jun-16","o":206.4,"h":223,"l":201.14,"c":221.3,"rng":21.86,"ret":7.22,"ma3":189.34,"ma12":160.3,"dd":0,"reg":"Rally"},{"d":"Jul-16","o":221.96,"h":247.18,"l":221.35,"c":243.44,"rng":25.83,"ret":10,"ma3":205.47,"ma12":164.69,"dd":0,"reg":"Rally"},{"d":"Aug-16","o":244,"h":275,"l":240.68,"c":272.56,"rng":34.32,"ret":11.96,"ma3":223.71,"ma12":171.17,"dd":0,"reg":"Rally"},{"d":"Sep-16","o":273.3,"h":290,"l":231.2,"c":250.85,"rng":58.8,"ret":-7.97,"ma3":245.77,"ma12":182.39,"dd":-7.97,"reg":"Rally"},{"d":"Oct-16","o":253.41,"h":265.5,"l":245.8,"c":253.52,"rng":19.7,"ret":1.06,"ma3":255.62,"ma12":191.13,"dd":-6.99,"reg":"Rally"},{"d":"Nov-16","o":255,"h":262.72,"l":219.1,"c":234.28,"rng":43.62,"ret":-7.59,"ma3":258.98,"ma12":199.61,"dd":-14.04,"reg":"Rally"},{"d":"Dec-16","o":235.4,"h":245,"l":218.25,"c":231.26,"rng":26.75,"ret":-1.29,"ma3":246.22,"ma12":206.36,"dd":-15.15,"reg":"Rally"},{"d":"Jan-17","o":231.98,"h":284.31,"l":226.3,"c":279.1,"rng":58.01,"ret":20.69,"ma3":239.69,"ma12":213.52,"dd":0,"reg":"Rally"},{"d":"Feb-17","o":280.4,"h":294.19,"l":275.61,"c":290.56,"rng":18.58,"ret":4.11,"ma3":248.21,"ma12":224.33,"dd":0,"reg":"Rally"},{"d":"Mar-17","o":290.6,"h":311.57,"l":283.6,"c":309.82,"rng":27.97,"ret":6.63,"ma3":266.97,"ma12":237.07,"dd":0,"reg":"Rally"},{"d":"Apr-17","o":309.6,"h":330.58,"l":300.2,"c":326.14,"rng":30.38,"ret":5.27,"ma3":293.16,"ma12":248.48,"dd":0,"reg":"Rally"},{"d":"May-17","o":326,"h":330.3,"l":275.15,"c":286.38,"rng":55.15,"ret":-12.19,"ma3":308.84,"ma12":259.94,"dd":-12.19,"reg":"Rally"},{"d":"Jun-17","o":286.66,"h":306.34,"l":280.21,"c":292.37,"rng":26.13,"ret":2.09,"ma3":307.45,"ma12":266.6,"dd":-10.35,"reg":"Rally"},{"d":"Jul-17","o":293.04,"h":372,"l":290.78,"c":361.96,"rng":81.22,"ret":23.8,"ma3":301.63,"ma12":272.52,"dd":0,"reg":"Rally"},{"d":"Aug-17","o":363,"h":368.52,"l":337.37,"c":351.15,"rng":31.15,"ret":-2.99,"ma3":313.57,"ma12":282.4,"dd":-2.99,"reg":"Rally"},{"d":"Sep-17","o":351,"h":383.25,"l":345.5,"c":350,"rng":37.75,"ret":-0.33,"ma3":335.16,"ma12":288.95,"dd":-3.3,"reg":"Rally"},{"d":"Oct-17","o":354.6,"h":375.75,"l":299,"c":314.35,"rng":76.75,"ret":-10.19,"ma3":354.37,"ma12":297.21,"dd":-13.15,"reg":"Rally"},{"d":"Nov-17","o":315.5,"h":329.8,"l":296,"c":306.8,"rng":33.8,"ret":-2.4,"ma3":338.5,"ma12":302.28,"dd":-15.24,"reg":"Rally"},{"d":"Dec-17","o":307.2,"h":319,"l":300.65,"c":315.05,"rng":18.35,"ret":2.69,"ma3":323.72,"ma12":308.32,"dd":-12.96,"reg":"Rally"},{"d":"Jan-18","o":314,"h":366,"l":307.35,"c":354.45,"rng":58.65,"ret":12.51,"ma3":312.07,"ma12":315.31,"dd":-2.07,"reg":"Rally"},{"d":"Feb-18","o":355,"h":366.5,"l":304.65,"c":322.25,"rng":61.85,"ret":-9.08,"ma3":325.43,"ma12":321.59,"dd":-10.97,"reg":"Rally"},{"d":"Mar-18","o":320.7,"h":325.8,"l":285.1,"c":304.9,"rng":40.7,"ret":-5.38,"ma3":330.58,"ma12":324.23,"dd":-15.76,"reg":"Rally"},{"d":"Apr-18","o":305,"h":368.75,"l":303.3,"c":362.05,"rng":65.45,"ret":18.74,"ma3":327.2,"ma12":323.82,"dd":0,"reg":"Rally"},{"d":"May-18","o":362.85,"h":364.4,"l":325.7,"c":346.2,"rng":38.7,"ret":-4.38,"ma3":329.73,"ma12":326.81,"dd":-4.38,"reg":"Rally"},{"d":"Jun-18","o":348,"h":350.1,"l":327.35,"c":339.6,"rng":22.75,"ret":-1.91,"ma3":337.72,"ma12":331.79,"dd":-6.2,"reg":"Rally"},{"d":"Jul-18","o":340,"h":393.35,"l":332.45,"c":367.9,"rng":60.9,"ret":8.33,"ma3":349.28,"ma12":335.73,"dd":0,"reg":"Rally"},{"d":"Aug-18","o":369.95,"h":404,"l":338,"c":343.4,"rng":66,"ret":-6.66,"ma3":351.23,"ma12":336.23,"dd":-6.66,"reg":"Rally"},{"d":"Sep-18","o":347.2,"h":350,"l":166.15,"c":183.45,"rng":183.85,"ret":-46.58,"ma3":350.3,"ma12":335.58,"dd":-50.14,"reg":"Crisis"},{"d":"Oct-18","o":180,"h":268.45,"l":168.6,"c":188.05,"rng":99.85,"ret":2.51,"ma3":298.25,"ma12":321.7,"dd":-48.89,"reg":"Crisis"},{"d":"Nov-18","o":192,"h":231.4,"l":147,"c":169.65,"rng":84.4,"ret":-9.78,"ma3":238.3,"ma12":311.18,"dd":-53.89,"reg":"Crisis"},{"d":"Dec-18","o":174,"h":194.3,"l":160.2,"c":181.75,"rng":34.1,"ret":7.13,"ma3":180.38,"ma12":299.75,"dd":-50.6,"reg":"Crisis"},{"d":"Jan-19","o":182.85,"h":236.3,"l":181.15,"c":194.3,"rng":55.15,"ret":6.91,"ma3":179.82,"ma12":288.64,"dd":-47.19,"reg":"Crisis"},{"d":"Feb-19","o":197,"h":236.9,"l":167.65,"c":231.2,"rng":69.25,"ret":18.99,"ma3":181.9,"ma12":275.29,"dd":-37.16,"reg":"Crisis"},{"d":"Mar-19","o":234.6,"h":281.3,"l":228.8,"c":275.05,"rng":52.5,"ret":18.97,"ma3":202.42,"ma12":267.7,"dd":-25.24,"reg":"Crisis"},{"d":"Apr-19","o":277,"h":285.9,"l":165.3,"c":168,"rng":120.6,"ret":-38.92,"ma3":233.52,"ma12":265.22,"dd":-54.34,"reg":"Crisis"},{"d":"May-19","o":163.3,"h":178.05,"l":133.05,"c":147.95,"rng":45,"ret":-11.93,"ma3":224.75,"ma12":249.05,"dd":-59.79,"reg":"Crisis"},{"d":"Jun-19","o":147.95,"h":153.8,"l":98.75,"c":108.7,"rng":55.05,"ret":-26.53,"ma3":197,"ma12":232.53,"dd":-70.45,"reg":"Crisis"},{"d":"Jul-19","o":109.6,"h":110.6,"l":81.75,"c":91.3,"rng":28.85,"ret":-16.01,"ma3":141.55,"ma12":213.28,"dd":-75.18,"reg":"Crisis"},{"d":"Aug-19","o":89.2,"h":92.4,"l":53.15,"c":59.5,"rng":39.25,"ret":-34.83,"ma3":115.98,"ma12":190.23,"dd":-83.83,"reg":"Crisis"},{"d":"Sep-19","o":59.5,"h":72.55,"l":40.95,"c":41.45,"rng":31.6,"ret":-30.34,"ma3":86.5,"ma12":166.58,"dd":-88.73,"reg":"Crisis"},{"d":"Oct-19","o":42,"h":76.65,"l":29.05,"c":70.45,"rng":47.6,"ret":69.96,"ma3":64.08,"ma12":154.74,"dd":-80.85,"reg":"Crisis"},{"d":"Nov-19","o":71,"h":75.35,"l":59.95,"c":68.3,"rng":15.4,"ret":-3.05,"ma3":57.13,"ma12":144.94,"dd":-81.44,"reg":"Crisis"},{"d":"Dec-19","o":70,"h":70.5,"l":40.7,"c":46.95,"rng":29.8,"ret":-31.26,"ma3":60.07,"ma12":136.5,"dd":-87.24,"reg":"Crisis"},{"d":"Jan-20","o":46.9,"h":48.5,"l":36.55,"c":39.2,"rng":11.95,"ret":-16.51,"ma3":61.9,"ma12":125.26,"dd":-89.34,"reg":"Crisis"},{"d":"Feb-20","o":39.1,"h":40.7,"l":33.6,"c":34.55,"rng":7.1,"ret":-11.86,"ma3":51.48,"ma12":112.34,"dd":-90.61,"reg":"Crisis"},{"d":"Mar-20","o":35.2,"h":87.95,"l":5.55,"c":22.45,"rng":82.4,"ret":-35.02,"ma3":40.23,"ma12":95.95,"dd":-93.9,"reg":"Crisis"},{"d":"Apr-20","o":22.3,"h":30.45,"l":20.3,"c":27.95,"rng":10.15,"ret":24.5,"ma3":32.07,"ma12":74.9,"dd":-92.4,"reg":"Crisis"},{"d":"May-20","o":27.8,"h":31.6,"l":25.2,"c":26.85,"rng":6.4,"ret":-3.94,"ma3":28.32,"ma12":63.23,"dd":-92.7,"reg":"Crisis"},{"d":"Jun-20","o":27.75,"h":31.95,"l":25.55,"c":25.6,"rng":6.4,"ret":-4.66,"ma3":25.75,"ma12":53.14,"dd":-93.04,"reg":"Crisis"},{"d":"Jul-20","o":25.6,"h":28.3,"l":11.1,"c":11.95,"rng":17.2,"ret":-53.32,"ma3":26.8,"ma12":46.21,"dd":-96.75,"reg":"Crisis"},{"d":"Aug-20","o":12,"h":17.16,"l":11.85,"c":14.37,"rng":5.31,"ret":20.25,"ma3":21.47,"ma12":39.6,"dd":-96.09,"reg":"Crisis"},{"d":"Sep-20","o":14.3,"h":15.34,"l":12.75,"c":13.15,"rng":2.59,"ret":-8.49,"ma3":17.31,"ma12":35.84,"dd":-96.43,"reg":"Crisis"},{"d":"Oct-20","o":13.3,"h":14.01,"l":12.11,"c":12.42,"rng":1.9,"ret":-5.55,"ma3":13.16,"ma12":33.48,"dd":-96.62,"reg":"Crisis"},{"d":"Nov-20","o":12.41,"h":14.9,"l":12.21,"c":14.67,"rng":2.69,"ret":18.12,"ma3":13.31,"ma12":28.64,"dd":-96.01,"reg":"Crisis"}],"describe":{"Open":{"mean":105.54,"std":98.88,"min":10,"q1":33.8,"median":62.98,"q3":153,"max":369.95,"skew":1.266},"High":{"mean":116.1,"std":106.33,"min":11.24,"q1":36.14,"median":72.55,"q3":169.19,"max":404,"skew":1.229},"Low":{"mean":94.95,"std":91.22,"min":5.55,"q1":28.51,"median":58,"q3":138.35,"max":345.5,"skew":1.303},"Close":{"mean":105.2,"std":98.58,"min":9.98,"q1":33.45,"median":62.54,"q3":153.3,"max":367.9,"skew":1.265}},"logCloseSkew":0.002,"iqrAudit":[{"Feature":"Open","Q1":33.8,"Q3":153,"IQR":119.2,"Upper":331.8,"Outliers":9},{"Feature":"High","Q1":36.14,"Q3":169.19,"IQR":133.05,"Upper":368.76,"Outliers":5},{"Feature":"Low","Q1":28.51,"Q3":138.35,"IQR":109.84,"Upper":303.11,"Outliers":9},{"Feature":"Close","Q1":33.45,"Q3":153.3,"IQR":119.85,"Upper":333.08,"Outliers":9},{"Feature":"Monthly_Range","Q1":7.1,"Q3":25.83,"IQR":18.73,"Upper":53.93,"Outliers":18}],"regimes":[{"name":"Growth (2005-2013)","count":102,"avgClose":46.1,"avgRange":9.78,"maxRange":42.69},{"name":"Rally (2014-2018)","count":56,"avgClose":219.49,"avgRange":31.61,"maxRange":81.22},{"name":"Crisis (2018-2020)","count":27,"avgClose":91.45,"avgRange":42.46,"maxRange":183.85}],"corrNextOpen":0.99995,"corrMatrixCols":["Open","High","Low","Close","Monthly_Range","Prev_Close","MA_3_Lag","Return_Pct","Drawdown_Pct"],"corrMatrix":{"Open":{"Open":1,"High":0.993,"Low":0.984,"Close":0.978,"Monthly_Range":0.675,"Prev_Close":1,"MA_3_Lag":0.987,"Return_Pct":-0.097,"Drawdown_Pct":0.252},"High":{"Open":0.993,"High":1,"Low":0.983,"Close":0.985,"Monthly_Range":0.709,"Prev_Close":0.993,"MA_3_Lag":0.987,"Return_Pct":-0.049,"Drawdown_Pct":0.243},"Low":{"Open":0.984,"High":0.983,"Low":1,"Close":0.995,"Monthly_Range":0.569,"Prev_Close":0.984,"MA_3_Lag":0.969,"Return_Pct":-0.002,"Drawdown_Pct":0.309},"Close":{"Open":0.978,"High":0.985,"Low":0.995,"Close":1,"Monthly_Range":0.595,"Prev_Close":0.978,"MA_3_Lag":0.965,"Return_Pct":0.042,"Drawdown_Pct":0.307},"Monthly_Range":{"Open":0.675,"High":0.709,"Low":0.569,"Close":0.595,"Monthly_Range":1,"Prev_Close":0.673,"MA_3_Lag":0.705,"Return_Pct":-0.213,"Drawdown_Pct":-0.103},"Prev_Close":{"Open":1,"High":0.993,"Low":0.984,"Close":0.978,"Monthly_Range":0.673,"Prev_Close":1,"MA_3_Lag":0.987,"Return_Pct":-0.097,"Drawdown_Pct":0.257},"MA_3_Lag":{"Open":0.987,"High":0.987,"Low":0.969,"Close":0.965,"Monthly_Range":0.705,"Prev_Close":0.987,"MA_3_Lag":1,"Return_Pct":-0.105,"Drawdown_Pct":0.215},"Return_Pct":{"Open":-0.097,"High":-0.049,"Low":-0.002,"Close":0.042,"Monthly_Range":-0.213,"Prev_Close":-0.097,"MA_3_Lag":-0.105,"Return_Pct":1,"Drawdown_Pct":0.293},"Drawdown_Pct":{"Open":0.252,"High":0.243,"Low":0.309,"Close":0.307,"Monthly_Range":-0.103,"Prev_Close":0.257,"MA_3_Lag":0.215,"Return_Pct":0.293,"Drawdown_Pct":1}},"vifCentered":{"Open":81.93,"High":79.2,"Low":34.56},"vifUncentered":{"Open":175.19,"High":167.06,"Low":71.57},"yearly":[{"year":"2005","avgClose":13.22,"maxHigh":14.88,"avgRange":2.03},{"year":"2006","avgClose":19.35,"maxHigh":29.66,"avgRange":4.19},{"year":"2007","avgClose":36.87,"maxHigh":54,"avgRange":7.91},{"year":"2008","avgClose":28.25,"maxHigh":55.56,"avgRange":11},{"year":"2009","avgClose":30.03,"maxHigh":55.67,"avgRange":8.4},{"year":"2010","avgClose":58.65,"maxHigh":77.6,"avgRange":9.63},{"year":"2011","avgClose":57.22,"maxHigh":68.26,"avgRange":11.07},{"year":"2012","avgClose":74.28,"maxHigh":95,"avgRange":10.15},{"year":"2013","avgClose":80.58,"maxHigh":109.43,"avgRange":19.76},{"year":"2014","avgClose":106.95,"maxHigh":155,"avgRange":17.81},{"year":"2015","avgClose":160.11,"maxHigh":182,"avgRange":23.1},{"year":"2016","avgClose":213.52,"maxHigh":290,"avgRange":30.75},{"year":"2017","avgClose":315.31,"maxHigh":383.25,"avgRange":41.27},{"year":"2018","avgClose":288.64,"maxHigh":404,"avgRange":68.1},{"year":"2019","avgClose":125.26,"maxHigh":285.9,"avgRange":49.17},{"year":"2020","avgClose":22.11,"maxHigh":87.95,"avgRange":14.01}],"seasonality":[{"month":"Jan","avgReturn":3.73},{"month":"Feb","avgReturn":-2.48},{"month":"Mar","avgReturn":3.67},{"month":"Apr","avgReturn":7.44},{"month":"May","avgReturn":3.93},{"month":"Jun","avgReturn":-3.53},{"month":"Jul","avgReturn":-0.96},{"month":"Aug","avgReturn":-2.31},{"month":"Sep","avgReturn":-1.14},{"month":"Oct","avgReturn":8.49},{"month":"Nov","avgReturn":-0.18},{"month":"Dec","avgReturn":1.38}],"histClose":{"labels":["10.0–46","46–82","82–117","117–153","153–189","189–225","225–261","261–296","296–332","332–368"],"counts":[59,52,18,9,16,3,6,6,7,9]},"histLogClose":{"labels":["2.4–2.7","2.7–3.1","3.1–3.5","3.5–3.8","3.8–4.2","4.2–4.5","4.5–4.9","4.9–5.2","5.2–5.6","5.6–5.9"],"counts":[15,12,17,15,34,23,13,21,13,22]},"naive":{"testRmse":38.31,"mae":23.36,"mape":21.92,"testR2":0.9106,"adjR2":0.908},"expA":[{"model":"LinearRegression (OLS)","alpha":0,"trainRmse":4.42,"testRmse":15.82,"mae":9.78,"mape":11.88,"trainR2":0.9973,"testR2":0.9848,"adjR2":0.9834,"coefs":[-52.9676,73.6974,63.3948],"testDates":["Nov-17","Dec-17","Jan-18","Feb-18","Mar-18","Apr-18","May-18","Jun-18","Jul-18","Aug-18","Sep-18","Oct-18","Nov-18","Dec-18","Jan-19","Feb-19","Mar-19","Apr-19","May-19","Jun-19","Jul-19","Aug-19","Sep-19","Oct-19","Nov-19","Dec-19","Jan-20","Feb-20","Mar-20","Apr-20","May-20","Jun-20","Jul-20","Aug-20","Sep-20","Oct-20","Nov-20"],"testActual":[306.8,315.05,354.45,322.25,304.9,362.05,346.2,339.6,367.9,343.4,183.45,188.05,169.65,181.75,194.3,231.2,275.05,168,147.95,108.7,91.3,59.5,41.45,70.45,68.3,46.95,39.2,34.55,22.45,27.95,26.85,25.6,11.95,14.37,13.15,12.42,14.67],"testPred":[312.78,312.89,353.04,325.05,297.29,357.8,335.36,334.31,379.51,373.71,203.97,245.09,189.1,180.48,226.73,207.22,269.69,194.89,151.79,113.63,88.45,63.17,55.76,60.71,66.15,47.14,40.26,36.37,55.39,27.81,29.22,29.83,16.45,16.49,14.24,13.25,14.64]},{"model":"Ridge (alpha=0.1)","alpha":0.1,"trainRmse":4.5,"testRmse":15.82,"mae":10.22,"mape":12.26,"trainR2":0.9972,"testR2":0.9848,"adjR2":0.9834,"coefs":[-42.9719,67.4859,59.5911],"testDates":["Nov-17","Dec-17","Jan-18","Feb-18","Mar-18","Apr-18","May-18","Jun-18","Jul-18","Aug-18","Sep-18","Oct-18","Nov-18","Dec-18","Jan-19","Feb-19","Mar-19","Apr-19","May-19","Jun-19","Jul-19","Aug-19","Sep-19","Oct-19","Nov-19","Dec-19","Jan-20","Feb-20","Mar-20","Apr-20","May-20","Jun-20","Jul-20","Aug-20","Sep-20","Oct-20","Nov-20"],"testActual":[306.8,315.05,354.45,322.25,304.9,362.05,346.2,339.6,367.9,343.4,183.45,188.05,169.65,181.75,194.3,231.2,275.05,168,147.95,108.7,91.3,59.5,41.45,70.45,68.3,46.95,39.2,34.55,22.45,27.95,26.85,25.6,11.95,14.37,13.15,12.42,14.67],"testPred":[313.41,313.04,350.4,327.45,299.36,354.07,337.83,335.91,376.86,373.66,213.33,239.86,188.97,180.13,223.48,206.31,267.22,200.31,152.61,115.96,90.02,64.94,55.93,59.06,66.59,48.74,40.81,36.67,53.27,27.44,29.2,29.76,17.08,16.23,14.34,13.35,14.57]},{"model":"Ridge (alpha=1)","alpha":1,"trainRmse":5.98,"testRmse":19.39,"mae":12.64,"mape":14.42,"trainR2":0.995,"testR2":0.9771,"adjR2":0.975,"coefs":[-5.7112,45.6451,43.9983],"testDates":["Nov-17","Dec-17","Jan-18","Feb-18","Mar-18","Apr-18","May-18","Jun-18","Jul-18","Aug-18","Sep-18","Oct-18","Nov-18","Dec-18","Jan-19","Feb-19","Mar-19","Apr-19","May-19","Jun-19","Jul-19","Aug-19","Sep-19","Oct-19","Nov-19","Dec-19","Jan-20","Feb-20","Mar-20","Apr-20","May-20","Jun-20","Jul-20","Aug-20","Sep-20","Oct-20","Nov-20"],"testActual":[306.8,315.05,354.45,322.25,304.9,362.05,346.2,339.6,367.9,343.4,183.45,188.05,169.65,181.75,194.3,231.2,275.05,168,147.95,108.7,91.3,59.5,41.45,70.45,68.3,46.95,39.2,34.55,22.45,27.95,26.85,25.6,11.95,14.37,13.15,12.42,14.67],"testPred":[315.32,312.95,340.45,336.36,306.76,340.2,346.59,341.18,366.86,373.41,250.42,221.35,189.29,178.86,211.67,203.4,258.09,221.79,155.95,125.21,96.05,71.98,56.94,53.56,68.29,55.02,42.95,37.81,46.61,26.21,29.18,29.56,19.69,15.32,14.73,13.75,14.33]}],"expB":[{"model":"LinearRegression (OLS)","alpha":0,"trainRmse":74.6,"testRmse":208.87,"mae":130.51,"mape":71.28,"trainR2":0.2199,"testR2":-1.6571,"adjR2":-1.8987,"coefs":[-4.9004,5.4839,0.1996],"testDates":["Nov-17","Dec-17","Jan-18","Feb-18","Mar-18","Apr-18","May-18","Jun-18","Jul-18","Aug-18","Sep-18","Oct-18","Nov-18","Dec-18","Jan-19","Feb-19","Mar-19","Apr-19","May-19","Jun-19","Jul-19","Aug-19","Sep-19","Oct-19","Nov-19","Dec-19","Jan-20","Feb-20","Mar-20","Apr-20","May-20","Jun-20","Jul-20","Aug-20","Sep-20","Oct-20","Nov-20"],"testActual":[306.8,315.05,354.45,322.25,304.9,362.05,346.2,339.6,367.9,343.4,183.45,188.05,169.65,181.75,194.3,231.2,275.05,168,147.95,108.7,91.3,59.5,41.45,70.45,68.3,46.95,39.2,34.55,22.45,27.95,26.85,25.6,11.95,14.37,13.15,12.42,14.67],"testPred":[580.7,553.87,622.14,778.07,707.17,560.98,818.72,702.08,748.61,837.16,630.83,267.29,153.12,112.99,149.52,149.71,197.69,320.15,213.91,130.39,80.67,79.67,51.61,41.26,50.2,46.45,44.31,40.86,36.65,34.44,35.53,32.84,34.46,30.62,31.07,30.05,30.19]},{"model":"Ridge (alpha=0.1)","alpha":0.1,"trainRmse":76.06,"testRmse":209.43,"mae":122.84,"mape":68,"trainR2":0.1892,"testR2":-1.6715,"adjR2":-1.9143,"coefs":[0.0546,0.5449,0.1834],"testDates":["Nov-17","Dec-17","Jan-18","Feb-18","Mar-18","Apr-18","May-18","Jun-18","Jul-18","Aug-18","Sep-18","Oct-18","Nov-18","Dec-18","Jan-19","Feb-19","Mar-19","Apr-19","May-19","Jun-19","Jul-19","Aug-19","Sep-19","Oct-19","Nov-19","Dec-19","Jan-20","Feb-20","Mar-20","Apr-20","May-20","Jun-20","Jul-20","Aug-20","Sep-20","Oct-20","Nov-20"],"testActual":[306.8,315.05,354.45,322.25,304.9,362.05,346.2,339.6,367.9,343.4,183.45,188.05,169.65,181.75,194.3,231.2,275.05,168,147.95,108.7,91.3,59.5,41.45,70.45,68.3,46.95,39.2,34.55,22.45,27.95,26.85,25.6,11.95,14.37,13.15,12.42,14.67],"testPred":[584.46,534.47,551.89,758.37,606.67,531.3,809.48,735.43,719.32,888.22,742.83,205.05,185.48,141.86,154.42,170.22,233.63,344.99,154.42,125.47,82.81,68.52,50.66,42.06,51.29,50.87,43.57,40.14,37.78,33.84,34.95,34.47,34.22,30.51,30.76,30.19,30.03]},{"model":"Ridge (alpha=1)","alpha":1,"trainRmse":75.34,"testRmse":208.67,"mae":122.93,"mape":68.34,"trainR2":0.2044,"testR2":-1.6521,"adjR2":-1.8932,"coefs":[0.2571,0.3085,0.2157],"testDates":["Nov-17","Dec-17","Jan-18","Feb-18","Mar-18","Apr-18","May-18","Jun-18","Jul-18","Aug-18","Sep-18","Oct-18","Nov-18","Dec-18","Jan-19","Feb-19","Mar-19","Apr-19","May-19","Jun-19","Jul-19","Aug-19","Sep-19","Oct-19","Nov-19","Dec-19","Jan-20","Feb-20","Mar-20","Apr-20","May-20","Jun-20","Jul-20","Aug-20","Sep-20","Oct-20","Nov-20"],"testActual":[306.8,315.05,354.45,322.25,304.9,362.05,346.2,339.6,367.9,343.4,183.45,188.05,169.65,181.75,194.3,231.2,275.05,168,147.95,108.7,91.3,59.5,41.45,70.45,68.3,46.95,39.2,34.55,22.45,27.95,26.85,25.6,11.95,14.37,13.15,12.42,14.67],"testPred":[590.59,537.56,548.61,748.56,605.06,535.15,798.36,734.29,721.1,884.24,750,212.89,191,143.93,154.6,170.33,232.55,340.25,156.12,127.96,84.12,68.88,51.26,42.55,51.1,50.93,43.87,40.36,37.96,34,34.97,34.57,34.27,30.67,30.83,30.23,30.08]}],"expC":[{"model":"LinearRegression (OLS)","alpha":0,"trainRmse":67.9,"testRmse":199.71,"mae":115.56,"mape":65.47,"trainR2":0.3775,"testR2":-1.4559,"adjR2":-1.8652,"coefs":[-3.7953,4.7094,-0.5689,0.4165,-0.0737],"testDates":["Dec-17","Jan-18","Feb-18","Mar-18","Apr-18","May-18","Jun-18","Jul-18","Aug-18","Sep-18","Oct-18","Nov-18","Dec-18","Jan-19","Feb-19","Mar-19","Apr-19","May-19","Jun-19","Jul-19","Aug-19","Sep-19","Oct-19","Nov-19","Dec-19","Jan-20","Feb-20","Mar-20","Apr-20","May-20","Jun-20","Jul-20","Aug-20","Sep-20","Oct-20","Nov-20"],"testActual":[315.05,354.45,322.25,304.9,362.05,346.2,339.6,367.9,343.4,183.45,188.05,169.65,181.75,194.3,231.2,275.05,168,147.95,108.7,91.3,59.5,41.45,70.45,68.3,46.95,39.2,34.55,22.45,27.95,26.85,25.6,11.95,14.37,13.15,12.42,14.67],"testPred":[535.53,683.29,876.83,616.2,461.79,828.11,661.94,624.46,838.34,602.21,150.55,150.89,155.56,212.45,189.57,222.21,335.43,111.36,89.9,90.35,98.89,65.3,49.15,39.3,35.75,28.29,39.61,40.07,36.98,32.34,29.9,34.28,26.3,25,25.01,30.71]},{"model":"Ridge (alpha=0.1)","alpha":0.1,"trainRmse":66.68,"testRmse":195.3,"mae":110.29,"mape":63.62,"trainR2":0.3996,"testR2":-1.3487,"adjR2":-1.7401,"coefs":[0.2394,0.6289,-0.4488,0.3414,-0.0744],"testDates":["Dec-17","Jan-18","Feb-18","Mar-18","Apr-18","May-18","Jun-18","Jul-18","Aug-18","Sep-18","Oct-18","Nov-18","Dec-18","Jan-19","Feb-19","Mar-19","Apr-19","May-19","Jun-19","Jul-19","Aug-19","Sep-19","Oct-19","Nov-19","Dec-19","Jan-20","Feb-20","Mar-20","Apr-20","May-20","Jun-20","Jul-20","Aug-20","Sep-20","Oct-20","Nov-20"],"testActual":[315.05,354.45,322.25,304.9,362.05,346.2,339.6,367.9,343.4,183.45,188.05,169.65,181.75,194.3,231.2,275.05,168,147.95,108.7,91.3,59.5,41.45,70.45,68.3,46.95,39.2,34.55,22.45,27.95,26.85,25.6,11.95,14.37,13.15,12.42,14.67],"testPred":[518.81,601.62,828.31,544.63,447.77,795.34,677.69,608.63,868.34,686.02,127.39,170.9,171.84,204.55,201.53,250.08,352.61,90.37,89.34,89.92,84.46,62.04,48.78,38.25,37.55,28.04,39.26,40.82,36.19,31.51,30.79,34.03,26.29,24.7,24.89,30.5]},{"model":"Ridge (alpha=1)","alpha":1,"trainRmse":64.79,"testRmse":182.25,"mae":104.77,"mape":61.53,"trainR2":0.4333,"testR2":-1.0454,"adjR2":-1.3863,"coefs":[0.3054,0.3487,-0.0497,0.156,-0.0672],"testDates":["Dec-17","Jan-18","Feb-18","Mar-18","Apr-18","May-18","Jun-18","Jul-18","Aug-18","Sep-18","Oct-18","Nov-18","Dec-18","Jan-19","Feb-19","Mar-19","Apr-19","May-19","Jun-19","Jul-19","Aug-19","Sep-19","Oct-19","Nov-19","Dec-19","Jan-20","Feb-20","Mar-20","Apr-20","May-20","Jun-20","Jul-20","Aug-20","Sep-20","Oct-20","Nov-20"],"testActual":[315.05,354.45,322.25,304.9,362.05,346.2,339.6,367.9,343.4,183.45,188.05,169.65,181.75,194.3,231.2,275.05,168,147.95,108.7,91.3,59.5,41.45,70.45,68.3,46.95,39.2,34.55,22.45,27.95,26.85,25.6,11.95,14.37,13.15,12.42,14.67],"testPred":[522.64,555.8,742.89,550.71,474.84,727.57,660.1,630.3,836.47,695.8,160.58,170.8,145.46,174.94,181.15,236.04,333.69,110.93,101.54,87.32,78.17,57.93,46.98,36.1,37.11,30.31,40.35,40.42,35.84,31.28,30.8,34.14,27.25,25.35,25.19,30.47]},{"model":"Ridge (alpha=5)","alpha":5,"trainRmse":62.74,"testRmse":177.25,"mae":103.1,"mape":61.65,"trainR2":0.4685,"testR2":-0.9346,"adjR2":-1.2571,"coefs":[0.2411,0.2501,0.1174,0.147,-0.0636],"testDates":["Dec-17","Jan-18","Feb-18","Mar-18","Apr-18","May-18","Jun-18","Jul-18","Aug-18","Sep-18","Oct-18","Nov-18","Dec-18","Jan-19","Feb-19","Mar-19","Apr-19","May-19","Jun-19","Jul-19","Aug-19","Sep-19","Oct-19","Nov-19","Dec-19","Jan-20","Feb-20","Mar-20","Apr-20","May-20","Jun-20","Jul-20","Aug-20","Sep-20","Oct-20","Nov-20"],"testActual":[315.05,354.45,322.25,304.9,362.05,346.2,339.6,367.9,343.4,183.45,188.05,169.65,181.75,194.3,231.2,275.05,168,147.95,108.7,91.3,59.5,41.45,70.45,68.3,46.95,39.2,34.55,22.45,27.95,26.85,25.6,11.95,14.37,13.15,12.42,14.67],"testPred":[539.56,552.18,702.58,562.15,497.75,686.81,651.55,645.22,810.42,704.49,202.86,188.51,148.18,173.39,176.45,223.31,308.91,126.44,113.07,93.01,81.82,60.89,49.05,36.04,37.32,32.01,41.58,40.97,36.65,31.71,31.12,34.46,28.13,25.96,25.62,30.72]}],"naivePred":[314.35,306.8,315.05,354.45,322.25,304.9,362.05,346.2,339.6,367.9,343.4,183.45,188.05,169.65,181.75,194.3,231.2,275.05,168,147.95,108.7,91.3,59.5,41.45,70.45,68.3,46.95,39.2,34.55,22.45,27.95,26.85,25.6,11.95,14.37,13.15,12.42],"predictor":{"ols":{"means":[90.3588,98.7587,83.2151],"stds":[82.8342,88.6664,78.1491],"intercept":92.1018,"coef":[-52.9676,73.6974,63.3948]},"ridge1":{"means":[90.3588,98.7587,83.2151],"stds":[82.8342,88.6664,78.1491],"intercept":92.1018,"coef":[-5.7112,45.6451,43.9983]}},"extremes":{"maxHighRow":{"Date":"Aug-18","year":2018,"month":8,"ts":1533081600000,"Open":369.95,"High":404,"Low":338,"Close":343.4,"Monthly_Range":66,"Range_Pct":17.84024868225436,"Body_Change":-26.55000000000001,"Prev_Close":367.9,"Next_Open":347.2,"Return_Pct":-6.659418320195706,"Log_Close":5.841803772553575,"Running_Peak":367.9,"Drawdown_Pct":-6.659418320195706,"MA_3_Lag":351.23333333333335,"MA_6_Lag":340.48333333333335,"Volatility_3M_Lag":6.7396158366229795,"Regime":"Rally (2014-2018)"},"maxCloseRow":{"Date":"Jul-18","year":2018,"month":7,"ts":1530403200000,"Open":340,"High":393.35,"Low":332.45,"Close":367.9,"Monthly_Range":60.900000000000034,"Range_Pct":17.911764705882362,"Body_Change":27.899999999999977,"Prev_Close":339.6,"Next_Open":369.95,"Return_Pct":8.33333333333332,"Log_Close":5.91052560460263,"Running_Peak":367.9,"Drawdown_Pct":0,"MA_3_Lag":349.2833333333333,"MA_6_Lag":338.24166666666673,"Volatility_3M_Lag":12.696156306354181,"Regime":"Rally (2014-2018)"},"minLowRow":{"Date":"Mar-20","year":2020,"month":3,"ts":1583020800000,"Open":35.2,"High":87.95,"Low":5.55,"Close":22.45,"Monthly_Range":82.4,"Range_Pct":234.0909090909091,"Body_Change":-12.750000000000004,"Prev_Close":34.55,"Next_Open":22.3,"Return_Pct":-35.02170767004341,"Log_Close":3.1548704948922883,"Running_Peak":367.9,"Drawdown_Pct":-93.89779831475946,"MA_3_Lag":40.233333333333334,"MA_6_Lag":50.15,"Volatility_3M_Lag":10.127859544119964,"Regime":"Crisis (2018-2020)"},"minCloseRow":{"Date":"Mar-09","year":2009,"month":3,"ts":1235865600000,"Open":10,"High":11.24,"Low":8.16,"Close":9.98,"Monthly_Range":3.08,"Range_Pct":30.8,"Body_Change":-0.019999999999999574,"Prev_Close":10.26,"Next_Open":10.04,"Return_Pct":-2.7290448343079863,"Log_Close":2.3960754360813845,"Running_Peak":50.54,"Drawdown_Pct":-80.25326474079937,"MA_3_Lag":12.51,"MA_6_Lag":14.583333333333334,"Volatility_3M_Lag":23.103754369642644,"Regime":"Growth (2005-2013)"},"maxRangeRow":{"Date":"Sep-18","year":2018,"month":9,"ts":1535760000000,"Open":347.2,"High":350,"Low":166.15,"Close":183.45,"Monthly_Range":183.85,"Range_Pct":52.95218894009217,"Body_Change":-163.75,"Prev_Close":343.4,"Next_Open":180,"Return_Pct":-46.57833430401864,"Log_Close":5.217378424042685,"Running_Peak":367.9,"Drawdown_Pct":-50.13590649633053,"MA_3_Lag":350.3,"MA_6_Lag":344.0083333333334,"Volatility_3M_Lag":7.661875977469569,"Regime":"Crisis (2018-2020)"}}};
+const tip = document.getElementById('tooltip');
+const showTip = (e, html) => {
+  tip.innerHTML = html; tip.style.display = 'block';
+  const x = Math.min(window.innerWidth - 220, e.clientX + 14);
+  const y = Math.max(10, e.clientY - 14);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+};
+const hideTip = () => { tip.style.display = 'none'; };
+
+// Tab navigation
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// SVG helper
+const svgNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent = null) {
+  const node = document.createElementNS(svgNS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+// ---------- CHART 1: MAIN PRICE EXPLORER ----------
+let chartMode = 'line', regimeFilter = 'All', showMA3 = false, showMA12 = false;
+function renderMainChart() {
+  const svg = document.getElementById('chart-main');
+  svg.innerHTML = '';
+  const W = 1100, H = 390, pad = { l: 58, r: 22, t: 20, b: 44 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const rows = regimeFilter === 'All' ? D.rows : D.rows.filter(r => r.reg === regimeFilter);
+  const maxY = Math.max(...rows.map(r => r.h)) * 1.06;
+  const minY = 0;
+  const xPos = i => pad.l + (rows.length === 1 ? pw / 2 : (i / (rows.length - 1)) * pw);
+  const yPos = v => pad.t + ph - ((v - minY) / (maxY - minY)) * ph;
+
+  // Grid lines
+  for (let g = 0; g <= 5; g++) {
+    const val = minY + (g / 5) * (maxY - minY);
+    const y = yPos(val);
+    el('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: '#e2e8f0', 'stroke-width': 1 }, svg);
+    const t = el('text', { x: pad.l - 10, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': 11 }, svg);
+    t.textContent = '₹' + Math.round(val);
+  }
+
+  // Sep-18 crisis marker when visible
+  const sepIdx = rows.findIndex(r => r.d === 'Sep-18');
+  if (sepIdx >= 0) {
+    const sx = xPos(sepIdx);
+    el('line', { x1: sx, y1: pad.t, x2: sx, y2: H - pad.b, stroke: '#dc2626', 'stroke-dasharray': '5,4', 'stroke-width': 1.5 }, svg);
+    const lbl = el('text', { x: sx + 5, y: pad.t + 14, fill: '#dc2626', 'font-size': 10.5, 'font-weight': 700 }, svg);
+    lbl.textContent = 'Sep-18 Crisis';
+  }
+
+  // X ticks (avoid overlapping final label)
+  const step = Math.max(1, Math.floor(rows.length / 11));
+  rows.forEach((r, i) => {
+    const isRegular = i % step === 0 && (rows.length - 1 - i) >= Math.ceil(step * 0.65);
+    if (isRegular || i === rows.length - 1) {
+      const t = el('text', { x: xPos(i), y: H - pad.b + 20, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 10.5 }, svg);
+      t.textContent = r.d;
+    }
+  });
+
+  if (chartMode === 'line') {
+    const pts = rows.map((r, i) => `${xPos(i)},${yPos(r.c)}`).join(' ');
+    const areaPts = `${xPos(0)},${H - pad.b} ${pts} ${xPos(rows.length - 1)},${H - pad.b}`;
+    el('polygon', { points: areaPts, fill: 'rgba(22,72,168,0.10)' }, svg);
+    el('polyline', { points: pts, fill: 'none', stroke: '#1648a8', 'stroke-width': 2.2 }, svg);
+  } else {
+    const cw = Math.max(2, Math.min(9, (pw / rows.length) * 0.65));
+    rows.forEach((r, i) => {
+      const x = xPos(i), col = r.c >= r.o ? '#0d9488' : '#dc2626';
+      el('line', { x1: x, y1: yPos(r.h), x2: x, y2: yPos(r.l), stroke: col, 'stroke-width': 1.2 }, svg);
+      const top = yPos(Math.max(r.o, r.c)), bot = yPos(Math.min(r.o, r.c));
+      el('rect', { x: x - cw / 2, y: top, width: cw, height: Math.max(1.5, bot - top), fill: col }, svg);
+    });
+  }
+
+  // Optional MA overlays
+  const drawMA = (key, color, dash) => {
+    let d = '';
+    rows.forEach((r, i) => {
+      if (r[key] !== null) d += (d ? ' L ' : 'M ') + `${xPos(i)} ${yPos(r[key])}`;
+    });
+    if (d) el('path', { d, fill: 'none', stroke: color, 'stroke-width': 1.8, 'stroke-dasharray': dash }, svg);
+  };
+  if (showMA3) drawMA('ma3', '#0d9488', '5,3');
+  if (showMA12) drawMA('ma12', '#d97706', '');
+
+  // Interactive hover strips
+  const sliceW = pw / Math.max(rows.length, 1);
+  rows.forEach((r, i) => {
+    const x = xPos(i);
+    const rect = el('rect', { x: x - sliceW / 2, y: pad.t, width: sliceW, height: ph, fill: 'transparent', style: 'cursor:crosshair' }, svg);
+    rect.addEventListener('mousemove', (e) => {
+      showTip(e, `<strong>${r.d} (${r.reg})</strong>Open: ₹${r.o} | High: ₹${r.h}<br>Low: ₹${r.l} | <b>Close: ₹${r.c}</b><br>Range: ₹${r.rng} | Ret: ${r.ret ?? '—'}%<br>Drawdown: ${r.dd}%`);
+    });
+    rect.addEventListener('mouseleave', hideTip);
+  });
+}
+
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-mode]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); chartMode = b.dataset.mode; renderMainChart();
+}));
+document.querySelectorAll('[data-regime]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-regime]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); regimeFilter = b.dataset.regime; renderMainChart();
+}));
+document.getElementById('toggle-ma3').addEventListener('click', e => { e.target.classList.toggle('active'); showMA3 = e.target.classList.contains('active'); renderMainChart(); });
+document.getElementById('toggle-ma12').addEventListener('click', e => { e.target.classList.toggle('active'); showMA12 = e.target.classList.contains('active'); renderMainChart(); });
+
+// ---------- SIMPLE BAR CHART ----------
+function drawBarChart(svgId, labels, values, color, opts = {}) {
+  const svg = document.getElementById(svgId);
+  svg.innerHTML = '';
+  const W = opts.W || 540, H = opts.H || 270, pad = { l: 48, r: 16, t: 18, b: 48 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const minV = opts.allowNeg ? Math.min(0, ...values) * 1.15 : 0;
+  const maxV = Math.max(opts.minMax || 0, ...values) * 1.15;
+  const yPos = v => pad.t + ph - ((v - minV) / (maxV - minV)) * ph;
+  const zeroY = yPos(0);
+
+  for (let g = 0; g <= 4; g++) {
+    const val = minV + (g / 4) * (maxV - minV);
+    const y = yPos(val);
+    el('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: '#e2e8f0' }, svg);
+    const t = el('text', { x: pad.l - 7, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': 10 }, svg);
+    t.textContent = (opts.prefix || '') + (Math.abs(val) < 10 ? val.toFixed(1) : Math.round(val)) + (opts.suffix || '');
+  }
+  if (opts.allowNeg) el('line', { x1: pad.l, y1: zeroY, x2: W - pad.r, y2: zeroY, stroke: '#64748b', 'stroke-width': 1.2 }, svg);
+  if (opts.threshold != null) {
+    const ty = yPos(opts.threshold);
+    el('line', { x1: pad.l, y1: ty, x2: W - pad.r, y2: ty, stroke: '#0b1e3d', 'stroke-dasharray': '4,4', 'stroke-width': 1.5 }, svg);
+  }
+
+  const slot = pw / labels.length, bw = slot * 0.66;
+  labels.forEach((lbl, i) => {
+    const v = values[i];
+    const x = pad.l + i * slot + (slot - bw) / 2;
+    const yTop = v >= 0 ? yPos(v) : zeroY;
+    const bh = Math.abs(yPos(v) - zeroY);
+    const barColor = typeof color === 'function' ? color(v, i) : color;
+    const rect = el('rect', { x, y: yTop, width: bw, height: Math.max(1, bh), fill: barColor, rx: 3 }, svg);
+    rect.addEventListener('mousemove', e => showTip(e, `<strong>${lbl}</strong>${opts.prefix || ''}${v}${opts.suffix || ''}`));
+    rect.addEventListener('mouseleave', hideTip);
+    const tx = el('text', { x: x + bw / 2, y: H - pad.b + 15, 'text-anchor': 'middle', fill: '#64748b', 'font-size': opts.lblSize || 9.2 }, svg);
+    tx.textContent = lbl;
+  });
+}
+
+// ---------- GROUPED BAR CHART ----------
+function drawGroupedBar(svgId, labels, s1, s2, n1, n2, c1, c2, opts = {}) {
+  const svg = document.getElementById(svgId); svg.innerHTML = '';
+  const W = opts.W || 560, H = opts.H || 280, pad = { l: 50, r: 16, t: 26, b: 48 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxV = Math.max(...s1, ...s2) * 1.12;
+  const yPos = v => pad.t + ph - (v / maxV) * ph;
+  // legend
+  el('rect', { x: pad.l, y: 6, width: 11, height: 11, fill: c1, rx: 2 }, svg);
+  let lt = el('text', { x: pad.l + 15, y: 15, fill: '#334155', 'font-size': 10.5, 'font-weight': 600 }, svg); lt.textContent = n1;
+  el('rect', { x: pad.l + 165, y: 6, width: 11, height: 11, fill: c2, rx: 2 }, svg);
+  lt = el('text', { x: pad.l + 180, y: 15, fill: '#334155', 'font-size': 10.5, 'font-weight': 600 }, svg); lt.textContent = n2;
+
+  for (let g = 0; g <= 4; g++) {
+    const val = (g / 4) * maxV, y = yPos(val);
+    el('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: '#e2e8f0' }, svg);
+    const t = el('text', { x: pad.l - 7, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': 10 }, svg); t.textContent = Math.round(val);
+  }
+  if (opts.threshold != null) {
+    const ty = yPos(opts.threshold);
+    el('line', { x1: pad.l, y1: ty, x2: W - pad.r, y2: ty, stroke: '#0b1e3d', 'stroke-dasharray': '5,4', 'stroke-width': 1.5 }, svg);
+    const tl = el('text', { x: W - pad.r - 4, y: ty - 5, 'text-anchor': 'end', fill: '#0b1e3d', 'font-size': 9.5, 'font-weight': 700 }, svg); tl.textContent = 'VIF = 10 Threshold';
+  }
+  const slot = pw / labels.length, bw = slot * 0.34;
+  labels.forEach((lbl, i) => {
+    const gx = pad.l + i * slot + slot * 0.14;
+    const r1 = el('rect', { x: gx, y: yPos(s1[i]), width: bw, height: Math.max(1, pad.t + ph - yPos(s1[i])), fill: c1, rx: 2 }, svg);
+    const r2 = el('rect', { x: gx + bw + 2, y: yPos(s2[i]), width: bw, height: Math.max(1, pad.t + ph - yPos(s2[i])), fill: c2, rx: 2 }, svg);
+    r1.addEventListener('mousemove', e => showTip(e, `<strong>${lbl}</strong>${n1}: ${s1[i]}<br>${n2}: ${s2[i]}`));
+    r1.addEventListener('mouseleave', hideTip);
+    r2.addEventListener('mousemove', e => showTip(e, `<strong>${lbl}</strong>${n1}: ${s1[i]}<br>${n2}: ${s2[i]}`));
+    r2.addEventListener('mouseleave', hideTip);
+    const tx = el('text', { x: gx + bw + 1, y: H - pad.b + 16, 'text-anchor': 'middle', fill: '#64748b', 'font-size': opts.lblSize || 9 }, svg); tx.textContent = lbl;
+  });
+}
+
+// ---------- HEATMAP ----------
+function renderHeatmap() {
+  const cols = D.corrMatrixCols;
+  const short = { Open: 'Open', High: 'High', Low: 'Low', Close: 'Close', Monthly_Range: 'Range', Prev_Close: 'PrevC', MA_3_Lag: 'MA3', Return_Pct: 'Ret%', Drawdown_Pct: 'DD%' };
+  const wrap = document.getElementById('heatmap-wrap');
+  wrap.className = 'hm-grid';
+  wrap.style.gridTemplateColumns = `52px repeat(${cols.length}, 1fr)`;
+  wrap.innerHTML = '<div></div>' + cols.map(c => `<div class="hm-head">${short[c]}</div>`).join('');
+  const cHex = v => {
+    if (v >= 0.95) return '#991b1b'; if (v >= 0.7) return '#dc2626'; if (v >= 0.3) return '#fca5a5';
+    if (v >= -0.2) return '#f1f5f9'; if (v >= -0.6) return '#93c5fd'; return '#1d4ed8';
+  };
+  cols.forEach(r => {
+    const h = document.createElement('div'); h.className = 'hm-head'; h.textContent = short[r]; wrap.appendChild(h);
+    cols.forEach(c => {
+      const v = D.corrMatrix[r][c];
+      const cell = document.createElement('div'); cell.className = 'hm-cell';
+      cell.style.background = cHex(v); cell.style.color = Math.abs(v) >= 0.65 ? '#fff' : '#0f172a';
+      cell.textContent = v.toFixed(2);
+      cell.addEventListener('mousemove', e => showTip(e, `<strong>${r} × ${c}</strong>Pearson r = <b>${v.toFixed(3)}</b>`));
+      cell.addEventListener('mouseleave', hideTip);
+      wrap.appendChild(cell);
+    });
+  });
+}
+
+// ---------- PREDICTION CHART ----------
+function renderPredChart() {
+  const key = document.getElementById('model-select').value;
+  const dates = D.expA[0].testDates;
+  const actual = D.expA[0].testActual;
+  let pred, label;
+  if (key === 'expA_ols') { pred = D.expA[0].testPred; label = 'Exp A OLS'; }
+  else if (key === 'expA_ridge1') { pred = D.expA[2].testPred; label = 'Exp A Ridge (α=1)'; }
+  else if (key === 'naive') { pred = D.naivePred; label = 'Naive Persistence'; }
+  else if (key === 'expC_ridge5') { pred = D.expC[3].testPred; label = 'Exp C Ridge (α=5)'; }
+  else { pred = D.expB[0].testPred; label = 'Exp B OLS (log1p)'; }
+
+  const svg = document.getElementById('chart-pred'); svg.innerHTML = '';
+  const W = 560, H = 285, pad = { l: 50, r: 16, t: 26, b: 42 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxY = Math.max(...actual, ...pred) * 1.08;
+  const xPos = i => pad.l + (i / (dates.length - 1)) * pw;
+  const yPos = v => pad.t + ph - (v / maxY) * ph;
+
+  el('line', { x1: pad.l, y1: 12, x2: pad.l + 18, y2: 12, stroke: '#1648a8', 'stroke-width': 2.5 }, svg);
+  let l1 = el('text', { x: pad.l + 24, y: 15, fill: '#334155', 'font-size': 10.5, 'font-weight': 600 }, svg); l1.textContent = 'Actual Close';
+  el('line', { x1: pad.l + 115, y1: 12, x2: pad.l + 133, y2: 12, stroke: '#dc2626', 'stroke-width': 2.5, 'stroke-dasharray': '5,3' }, svg);
+  let l2 = el('text', { x: pad.l + 139, y: 15, fill: '#334155', 'font-size': 10.5, 'font-weight': 600 }, svg); l2.textContent = label;
+
+  for (let g = 0; g <= 4; g++) {
+    const val = (g / 4) * maxY, y = yPos(val);
+    el('line', { x1: pad.l, y1: y, x2: W - pad.r, y2: y, stroke: '#e2e8f0' }, svg);
+    const t = el('text', { x: pad.l - 7, y: y + 4, 'text-anchor': 'end', fill: '#64748b', 'font-size': 10 }, svg); t.textContent = '₹' + Math.round(val);
+  }
+  dates.forEach((d, i) => {
+    if (i % 6 === 0 || i === dates.length - 1) {
+      const t = el('text', { x: xPos(i), y: H - pad.b + 16, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 9.5 }, svg); t.textContent = d;
+    }
+  });
+  el('polyline', { points: actual.map((v, i) => `${xPos(i)},${yPos(v)}`).join(' '), fill: 'none', stroke: '#1648a8', 'stroke-width': 2.2 }, svg);
+  el('polyline', { points: pred.map((v, i) => `${xPos(i)},${yPos(v)}`).join(' '), fill: 'none', stroke: '#dc2626', 'stroke-width': 2.2, 'stroke-dasharray': '5,3' }, svg);
+
+  const sw = pw / dates.length;
+  dates.forEach((d, i) => {
+    const r = el('rect', { x: xPos(i) - sw / 2, y: pad.t, width: sw, height: ph, fill: 'transparent' }, svg);
+    r.addEventListener('mousemove', e => showTip(e, `<strong>${d}</strong>Actual: ₹${actual[i]}<br>Predicted: ₹${pred[i]}<br>Error: ₹${(actual[i] - pred[i]).toFixed(2)}`));
+    r.addEventListener('mouseleave', hideTip);
+  });
+}
+document.getElementById('model-select').addEventListener('change', renderPredChart);
+
+// ---------- LIVE WHAT-IF PREDICTOR ----------
+function updatePred() {
+  const o = parseFloat(document.getElementById('inp-open').value);
+  const h = Math.max(o, parseFloat(document.getElementById('inp-high').value));
+  const l = Math.min(o, parseFloat(document.getElementById('inp-low').value));
+  document.getElementById('lbl-open').textContent = '₹' + o.toFixed(2);
+  document.getElementById('lbl-high').textContent = '₹' + h.toFixed(2);
+  document.getElementById('lbl-low').textContent = '₹' + l.toFixed(2);
+  const calc = (m) => {
+    const x = [o, h, l];
+    return Math.max(0, m.intercept + x.reduce((s, v, j) => s + ((v - m.means[j]) / m.stds[j]) * m.coef[j], 0));
+  };
+  document.getElementById('out-ols').textContent = '₹' + calc(D.predictor.ols).toFixed(2);
+  document.getElementById('out-ridge').textContent = '₹' + calc(D.predictor.ridge1).toFixed(2);
+}
+['inp-open', 'inp-high', 'inp-low'].forEach(id => document.getElementById(id).addEventListener('input', updatePred));
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+  const [o, h, l] = b.dataset.preset.split(',').map(Number);
+  document.getElementById('inp-open').value = o;
+  document.getElementById('inp-high').value = h;
+  document.getElementById('inp-low').value = l;
+  updatePred();
+}));
+
+// ---------- TABLES ----------
+document.getElementById('tbl-iqr').innerHTML = '<thead><tr><th>Feature</th><th class="num">Q1 (INR)</th><th class="num">Q3 (INR)</th><th class="num">IQR</th><th class="num">Upper Bound</th><th class="num">Outliers</th></tr></thead><tbody>' +
+  D.iqrAudit.map(r => `<tr><td><strong>${r.Feature}</strong></td><td class="num">${r.Q1}</td><td class="num">${r.Q3}</td><td class="num">${r.IQR}</td><td class="num">${r.Upper}</td><td class="num" style="color:var(--crimson);font-weight:700">${r.Outliers}</td></tr>`).join('') + '</tbody>';
+
+const modelRows = [
+  { name: 'Exp A: LinearRegression (OLS)', feat: 'OHLC → raw Close', rmse: D.expA[0].testRmse, mae: D.expA[0].mae, mape: D.expA[0].mape, r2: D.expA[0].testR2, col: '#f0fdfa' },
+  { name: 'Exp A: Ridge (α=0.1)', feat: 'OHLC → raw Close', rmse: D.expA[1].testRmse, mae: D.expA[1].mae, mape: D.expA[1].mape, r2: D.expA[1].testR2, col: '' },
+  { name: 'Exp A: Ridge (α=1.0)', feat: 'OHLC → raw Close', rmse: D.expA[2].testRmse, mae: D.expA[2].mae, mape: D.expA[2].mape, r2: D.expA[2].testR2, col: '' },
+  { name: 'Naive Persistence Baseline', feat: 'Prev_Close → Close', rmse: D.naive.testRmse, mae: D.naive.mae, mape: D.naive.mape, r2: D.naive.testR2, col: '#eff6ff' },
+  { name: 'Exp C: Ridge (α=5.0)', feat: '5 Causal → log1p(Close)', rmse: D.expC[3].testRmse, mae: D.expC[3].mae, mape: D.expC[3].mape, r2: D.expC[3].testR2, col: '' },
+  { name: 'Exp B: Ridge (α=1.0)', feat: '3 Causal → log1p(Close)', rmse: D.expB[2].testRmse, mae: D.expB[2].mae, mape: D.expB[2].mape, r2: D.expB[2].testR2, col: '' },
+  { name: 'Exp B: LinearRegression (OLS)', feat: '3 Causal → log1p(Close)', rmse: D.expB[0].testRmse, mae: D.expB[0].mae, mape: D.expB[0].mape, r2: D.expB[0].testR2, col: '#fef2f2' },
+];
+document.getElementById('tbl-models').innerHTML = '<thead><tr><th>Experiment &amp; Model</th><th>Features / Target</th><th class="num">Test RMSE</th><th class="num">MAE</th><th class="num">MAPE %</th><th class="num">Test R²</th></tr></thead><tbody>' +
+  modelRows.map(r => `<tr style="${r.col ? 'background:' + r.col : ''}"><td><strong>${r.name}</strong></td><td>${r.feat}</td><td class="num"><strong>₹${r.rmse}</strong></td><td class="num">₹${r.mae}</td><td class="num">${r.mape}%</td><td class="num" style="font-weight:700;color:${r.r2 >= 0 ? 'var(--teal)' : 'var(--crimson)'}">${r.r2}</td></tr>`).join('') + '</tbody>';
+
+function renderRawTable(q = '') {
+  const f = q.trim().toLowerCase();
+  const list = f ? D.rows.filter(r => r.d.toLowerCase().includes(f) || r.reg.toLowerCase().includes(f)) : D.rows;
+  document.getElementById('tbl-raw').innerHTML = '<thead><tr><th>Date</th><th class="num">Open</th><th class="num">High</th><th class="num">Low</th><th class="num">Close</th><th class="num">Range</th><th class="num">Ret %</th><th class="num">Drawdown %</th><th>Regime</th></tr></thead><tbody>' +
+    list.map(r => `<tr><td><strong>${r.d}</strong></td><td class="num">${r.o}</td><td class="num">${r.h}</td><td class="num">${r.l}</td><td class="num"><strong>${r.c}</strong></td><td class="num">${r.rng}</td><td class="num">${r.ret ?? '—'}</td><td class="num">${r.dd}%</td><td><span class="tag tag-${r.reg}">${r.reg}</span></td></tr>`).join('') + '</tbody>';
+}
+document.getElementById('data-search').addEventListener('input', e => renderRawTable(e.target.value));
+
+// Initial render
+renderMainChart();
+drawBarChart('chart-hist-raw', D.histClose.labels, D.histClose.counts, '#1648a8', { lblSize: 7.4 });
+drawBarChart('chart-hist-log', D.histLogClose.labels, D.histLogClose.counts, '#0d9488', { lblSize: 7.8 });
+drawGroupedBar('chart-yearly', D.yearly.map(y => "'" + y.year.slice(2)), D.yearly.map(y => y.avgClose), D.yearly.map(y => y.maxHigh), 'Avg Close (INR)', 'Peak High (INR)', '#1648a8', '#cbd5e1', { lblSize: 9 });
+drawBarChart('chart-season', D.seasonality.map(s => s.month), D.seasonality.map(s => s.avgReturn), v => v >= 0 ? '#0d9488' : '#dc2626', { allowNeg: true, suffix: '%', lblSize: 9.5 });
+renderHeatmap();
+drawGroupedBar('chart-vif', ['Open', 'High', 'Low'], [D.vifCentered.Open, D.vifCentered.High, D.vifCentered.Low], [D.vifUncentered.Open, D.vifUncentered.High, D.vifUncentered.Low], 'Centered VIF (Correct)', 'Uncentered (No const)', '#dc2626', '#94a3b8', { threshold: 10, lblSize: 11, H: 290, W: 540 });
+renderPredChart();
+updatePred();
+renderRawTable();
+</script>
+</body>
+</html>
